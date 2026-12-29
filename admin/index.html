@@ -346,6 +346,8 @@ dialog .lede{margin:4px 0 16px;font-size:.78rem;color:var(--muted);line-height:1
 .field input[aria-invalid="true"]{border-color:rgba(224,160,154,.55);box-shadow:0 0 0 3px rgba(224,160,154,.1)}
 .field .ferr{display:none;margin:6px 0 0;font-size:.72rem;color:var(--danger);line-height:1.6}
 .field .ferr.on{display:block}
+.field .fhint{margin:6px 0 0;font-size:.7rem;line-height:1.65;color:var(--dim)}
+.field input[readonly]{color:var(--muted);background:rgba(239,232,216,.015)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 dialog .actions{display:flex;gap:8px;justify-content:flex-start;margin-top:18px}
 dialog .actions .btn{min-width:104px}
@@ -431,6 +433,24 @@ dialog .actions .spacer{flex:1}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 .no-js .toolbar,.no-js .mockbar .acts{display:none}
+.gate{
+  position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(120% 60% at 50% -10%, rgba(143,174,150,.08), rgba(8,9,10,0) 60%), #08090a;
+}
+.gate[hidden]{display:none!important}
+.gate-card{
+  width:100%;max-width:384px;padding:22px 20px;border:1px solid var(--line);border-radius:var(--r-l);
+  background:linear-gradient(180deg, rgba(19,20,18,.96), rgba(12,13,12,.99));
+  box-shadow:0 40px 90px -50px rgba(0,0,0,.95);
+}
+.gate-card h1{margin:16px 0 6px;font-size:1.25rem;font-weight:600}
+.gate-lede{margin:0 0 16px;font-size:.78rem;color:var(--muted);line-height:1.7}
+.gate .field{margin-bottom:12px}
+.gate .btn.wide{width:100%;margin-top:6px}
+.gate-note{margin:14px 0 0;font-size:.72rem;color:var(--dim);line-height:1.75}
+.gate-note code{background:rgba(239,232,216,.07);padding:1px 5px;border-radius:4px;font-size:.7rem;direction:ltr;display:inline-block;color:#cfc8b6}
+.gate .linkbtn{margin-top:10px}
+body.locked .app{visibility:hidden}
 </style>
 </head>
 <script>document.documentElement.classList.remove("no-js")</script>
@@ -443,6 +463,31 @@ dialog .actions .spacer{flex:1}
 </svg>
 <div id="bloom" aria-hidden="true"></div>
 
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <div class="brand">
+      <span class="mark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAMfUlEQVR42u2daYyd5XXHf8/zvu/dZ/OstgcbzzA2HmPj1pgKiknBIRAIqRW1TaMsKItQmzSqKrWplE9V1KpVlE9t1UWRIgVaKapSQBRDCCIkLAnEUO9gjxc8gD1jj2e/27s+/XDnDrYJ9r1TD573zvlL82F875Xnvuf3nHOe8yxHrVjRYhAtW2l5BAKASAAQCQAiAUAkAIgEAJEAIBIARAKASAAQCQAiAUAkAIgEAJEAIBIARAKASAAQCQAiAUAkAIgEAJEAIBIARAKASAAQCQAiAUAkAIhiIns5fEmlFCiFmvvdABhz6Zs+8LoxRgCIrdG1QqGIoojADwiDgCiKKm5Pa7SlUariAI2JiMLKj8GgUNgJG9txBIC4jXSlFGEY4hVdosiQTCdp61pBR08nHSu7aG5vpamlmXQ2je1Uvr7v+RTzRQqzeUr5IlNjE5x9b5Tx0bGG9wJ2Ixnecz0Czyfb0kT/pvUMbF7P2g19rOjpJJPLzBvcGIMxVDxCZHCSCZLpJG7JZWT4PU4cPka5WGL87NhcPBAAlrzhwyBk5fWr2Xr7NgZv3ULX6m4s2yYMAgI/wHM93LI7H+SjKCKRSuI4NiPDpzn46j4OvbaP0XfO4JVd7ISDk2j8EKDiekeQ1powCHDLLr39a7jjgbvYtH0L2eYcvufjez7GmHlIqoqiCMuySKZTjAyf5pfP/IJDr+1nZnIKy7ZxEg5a6zkvYQSApfcXg1aaUqFIc1sLH9v1cW69+3bSuSzlYokojCoJ4AVGnzd+GJHOpSnMFnjxyed59dmXKMzkSaZTWLa1bIweWwCUUhhjcItlbrptKw98YRddvSspFYpEYYS2fnNZw5hKZp/KpTny+iGeeuS/OTN8mnQ6jbatSi6wTO9Kiw0AWmsC3wcF9/7xp7nz0zuJwhCv7H2o4QFMFKFtC8uyef7HT/Ozx34KQCKVIAojKQTFxfie65JpyvHZb36JwW2bKczMglJXML7BdhyCwOdH//gI+17eQ7YpBwoxflwA0Frjll1aO9p46FsPs7pvDfnpGbRlXfZzFePbuK7Lo9/7Psf2HyXX0kwUhsvW3ccOgOrIb+1o4yvf/jrd1/VQmM1jXcn4xmDZNr7n8eh3v8/xQ0PkmnOEYSgWv/QZL+WEL/B9sk05HvrWw3Rf10MxX7yi8aufRcGP/ukRjh88SrYpK8aPGwDV6dgfffNLrO5bU7PxoygilUnzzH88waFX95GVkR8/ALTWlEtl7v3cgwxuu6kmt181fiaXYe9Le3hp9wti/DgCoHWlyLP5d7Zy54M7KcwWajK+MQYn4TBxdpzdjzyO49iLUtS5tLIoAFzlhxsGIU1tLdz/xV3zy7e1hgzbcXjuv3YzOTaOnXCuOgBKKXzfJwiChoFgyQHglsv83q576O7twSu7NT3oKIpIpVMcP3iUvS+/TjqbuerzfKUUruuyfuAGelevwvO8hoBALyXje67H6r41bN95G+Vi+Ypz/Qs/azC8+OTzhP7ijE6tNcViiT/7+lf5zK4HyBeKaK0FgKvt/u944C4y2dqnbcYYEqkkp946wbEDR0imU3WFjlpkWRZBENDbu4p7dt7Jzrt2kM1kUErFHgK9lEb/yrWr2HTrFtxSueYHa4zBsjT/++IefN+/6qPfGEOxWGJycob7PnE3XR0dbLlpI1u3bOLcuXFc1431CqKVTqf+ZqlM+3Z86i42/vYm3JKL0qom49iOzfTEFD/5zycrZd6r7P2TiQQ3bx7kG3/6Zf7kaw9haY1lWdx++3ZaW5qZnp5hZjYfWwiWhAcIw5BcSxObtt+M7/k1GX/e/SeTnDx8jKnzE9i2fdXq/FEUkc1m+NvvfJuf/fQx/vKv/4r2Fa1EUYTv+2wY6Ofvv/sPvPDsYzz8tYeo/MfxSwrtpTL6+zcN0NXbjVf2agZgjgKOHzx61dd3tNYUCkW+83ff48mnfsJnfv9+7rvnbpLJBJZlcfrMKI//2w946unnODp0Ys748fMC1zwEVOP/bffuoG9woK7pVXWl8IXHn6WUL112aXihKpVcho6d4MeP7cZguP++nfh+wJcf/nP+5d9/yLmx8zC39UxCwAJdbTKdZO2GvkqBhdrdv2XbTJ6bYHJsEnuRKn+WpWluytHSkuOJ/3mGyalpDr81xC9f3UNn5wqy2XR9HktCwMWjP/B92ro66OjpJPCDuuK/ZVuMj57DK5VJpJKLlogFQUgikeDUqXf4xUu/YujYSWZnCySTScKYbyy5tjnA3Ny/vbuDdC5Td/xXWjExNkEYRvP7BRdLxhiSyST//K8/YHY2TyaTvur1huXnAeZCQOeqLmzbxsWtOQRUP5+fnPnIQlU6nWLvvgMopUgtosdZVrMAgJb21gUl0VFkKMzk+ajyL2MMztx5wUbZPn5NATCA1ha51ubKYV1Vn/cwUYTneR/p/LvRzg1c41mAQVuadDqFiaIFmlEhiisApjITsB2n7hKKmZtFWLZGtvnGuA7w/0oiLU0ml8WI/WMKgKrE1MD3F+TIFZBrbRYrxtcDKKIwolQqo7SuPwwYQ2t7a6wrccsagEodICQ/NVOZypl6PqsIw4iOlV0kkomGKMos2xxgenyq7tVUpRWhH7Ciq4Om1sqRr0barbssAKjUATRjZ87VtRBUVRgENLU20bNmJb4XCADxmwbOLeicPU8pX6x7OdcYsGyLvsEBjJEQED8PMLekOz0+yfnRscqSblR7IqC0wvcCbti8gUxTTvKAOOYAWmvcksvw0ZPYto2pIxNUSuF7Hj1rVrHuxj68stsQW7WXXRKoLc3xg0cXlAdUdgVbbN2xXeqBcQQgiiKchMPw0CnOvXcWJ1nfkS6tNeVymY3bNrHq+l4815NkMG4ewLIs8tOzHN6zHyfh1JUHwNztX9ksv3v/xwgDmQ7GDoDqyd79r7xBfiaPZVv1fQmtKRdL/NaO7awb7Kc8V1kUxQiARDLByPAZDv/6wIKOd0VRhG073PvZT2HbFrJCFCMA3p8SWry8+wWKhdruBPiAFyiVGLj5RnY8uJNivljz4VIBYAl5gdMn32HP878ilUlVjnrVCUGpUOLjf/BJBrZsoFQoLspZAQFgESFIplL8/InnOPve6IK2ehtj0Frzh9/4Au3dHbhSG4gXAJZtMTs5zdOPPrEgwyml8DyPFZ0dfP4vvkI6k8H3fIHgw2ZgS+F08G8MBW+/SyqdYsPWjZTrOC5ehcD3PNpXdnH9hj4O/3o/bqm8KNfGCACLBIHt2Bw/cITV/WtYtba3bleutMZ3PTpXd9E3OMDQ/iPMTs2QSCYFgqUOQHUUmyhiaO+b3LB5Ayu62/Fcr04IFL7r097TyeAtmxk5dZrRd0dwkk6lTiAgLF0AACzbplwscWTvm6y/eSNtnW0Lg8DzyTbn2LrjFgBOHTlJ4PnLoiNIrAGoXv1WmMnz1huH6N80QHtPZ+X2sDpzgjCoTCkHt29m7cA6zo+McX7kHMZQ6SUUz+P9jQ1AFQLHcSjO5jn42n561qxi9bo1eHP9f2qt+1ff55U9unq72XrHLbR1tTNxdpzJsXHCIMKyrYp3UWrZHDdZ8gBc6Am8ssv+V17Hsmz6b1qP1qquI+UXhgSlFOtu7GfrHdvovm4lvu8zPT5V6T4yt6CkLY3Wev520GoDSt1Ai03LomXMh+n9BlJJAj9gZPg0xw4c4eSbxxh9Z4T89CyB58/nilXQojDCsjSJVFIA+Oj/4oU3jbocCEopEslEpcOI7zMzOc34yBjnR8eYHJtgdnKaYqEIRpHKpnBLZU4cGqp4oBh7hGXXNu5KocZEBqUVlmVh2dYcTBrHsbEcm8J0nsN7DvDK0z/n9Nvvige41iGh1saRURR9oAB0UbPoi/69Ev8t20JbFqEfMHbmLG/uOcC+V95gZPgM2tIkkgkBYKmBUG0du3b9uiu0jjXvx3Z18TXwgR9QzBeZGB1j+OhJjh0cYnjobQrTs9gJh0Qy0TA9BhsCgEtBCMMQ3/Xmm0e3tLdetnl04AeUCiVmp2eYGZ/i/Mg5zo+OMT0+hVty0VrhzN0P2GjNJRsKgEune9X28WEQ1tY+/oLXLduerwsYTN37FOMimwaVicz8GQPbsbETzsUx/9JRfEHxp/q6MabhD5vYLAMZYyoGvfybluW5AtklscwlAAgAIgFAJACIBACRACASAEQCgEgAEAkAIgFAJACIBACRACASAEQCgEgAEAkAIgFAJACIBACRACASAEQCgEgAEAkAIgFAJACIBABRjPR/NEHR87+Cs4YAAAAASUVORK5CYII=" alt="" width="40" height="40" decoding="async"></span>
+      <span><b>ورد</b><small>لوحة الحسابات</small></span>
+    </div>
+    <h1>دخول المدير</h1>
+    <p class="gate-lede">اللوحة بتقرأ الحسابات الحقيقية من Supabase. الدخول بحساب دوره admin بس.</p>
+    <form id="gateForm" novalidate>
+      <div class="field">
+        <label for="gEmail">البريد الإلكتروني</label>
+        <input id="gEmail" type="email" inputmode="email" autocomplete="username" spellcheck="false" dir="ltr" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="gPass">كلمة المرور</label>
+        <input id="gPass" type="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <p class="ferr" id="gErr" role="alert"></p>
+      <button class="btn primary wide" id="gSubmit" type="submit">دخول</button>
+    </form>
+    <p class="gate-note" id="gNote"></p>
+    <button class="linkbtn" id="gOut" type="button" hidden>تسجيل الخروج من الحساب الحالي</button>
+  </div>
+</div>
+
 <div class="app">
 <div class="sheet">
 
@@ -453,7 +498,7 @@ dialog .actions .spacer{flex:1}
     </div>
     <div class="top-end">
       <span class="chip-mock"><i></i>بيانات تجريبية</span>
-      <div class="who"><span class="av">م</span><span class="nm">محمد العربي · مدير</span></div>
+      <div class="who"><span class="av" id="whoAv">م</span><span class="nm" id="whoName">—</span></div>
     </div>
   </header>
 
@@ -466,10 +511,9 @@ dialog .actions .spacer{flex:1}
 
   <div class="mockbar" role="note">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/></svg>
-    <p>نسخة تجريبية — لا يوجد خادم متصل. الحسابات هنا وهمية، وأي تعديل بيتحفظ في المتصفح ده بس.</p>
+    <p>متصل بـSupabase — الأرقام والصفوف من قاعدة البيانات الحقيقية، وأي تعديل بيتحفظ على طول.</p>
     <div class="acts">
-      <button class="linkbtn" id="btnFail" type="button">تجربة حالة خطأ</button>
-      <button class="linkbtn" id="btnReset" type="button">إعادة تعيين البيانات</button>
+      <button class="linkbtn" id="btnOut" type="button">تسجيل الخروج</button>
     </div>
   </div>
 
@@ -493,7 +537,7 @@ dialog .actions .spacer{flex:1}
       <button type="button" data-status="all" aria-pressed="true">الكل</button>
       <button type="button" data-status="active" aria-pressed="false">نشط</button>
       <button type="button" data-status="suspended" aria-pressed="false">موقوف</button>
-      <button type="button" data-status="idle" aria-pressed="false" aria-label="دخل ولم يستخدم التطبيق"><span class="lbl-full">دخل ولم يستخدم</span><span class="lbl-short">لم يستخدم</span></button>
+      <button type="button" data-status="idle" aria-pressed="false" aria-label="لم يدخل بعد"><span class="lbl-full">لم يدخل بعد</span><span class="lbl-short">لم يدخل</span></button>
     </div>
     <div class="filters">
       <label class="sr" for="fRole">الدور</label>
@@ -581,8 +625,9 @@ dialog .actions .spacer{flex:1}
     </div>
     <div class="field">
       <label for="fEmail">البريد الإلكتروني</label>
-      <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="name@example.com" dir="ltr" aria-describedby="fEmailErr">
+      <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="name@example.com" dir="ltr" aria-describedby="fEmailErr fEmailHint">
       <p class="ferr" id="fEmailErr" role="alert"></p>
+      <p class="fhint" id="fEmailHint" hidden>البريد مربوط بحساب الدخول — بيتغيّر من صفحة المستخدمين في Supabase.</p>
     </div>
     <div class="two">
       <div class="field">
@@ -795,196 +840,205 @@ function startOfToday(){ var d = new Date(); d.setHours(0,0,0,0); return d.getTi
 function startOfMonth(){ var d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d.getTime(); }
 
 /* =====================================================================
-   DATA LAYER  —  the only code in this file that knows where accounts
-   live. The UI calls Accounts.* and never touches storage directly.
+   DATA LAYER — Supabase.
+   The UI calls Accounts.* and never touches the network itself.
 
-   SWAP POINT: replace each function body in this object with a Supabase
-   call and nothing above this line changes. Mapping:
-     list()      -> supabase.from('accounts').select('*')
-                    .or(`name.ilike.%${q}%,email.ilike.%${q}%`)
-                    .eq('status',...)  .order(sort,{ascending})
-     metrics()   -> the same query with head:true counts, or one RPC
-     get(id)     -> .select().eq('id',id).single()
-     create()    -> .insert(payload).select().single()
-     update()    -> .update(patch).eq('id',id)
-     setStatus() -> .update({status}).eq('id',id)
-     remove()    -> .delete().eq('id',id)
-   Every function is async and throws on failure, so the loading and
-   error states already wired to it keep working unchanged.
+   Auth: email + password against Supabase Auth. The session is kept in
+   localStorage (refresh token only) and refreshed on boot. Nothing
+   renders until profiles.role = 'admin' for the signed-in user.
+
+   The publishable key below is public by design and safe in the page.
+   The service_role / secret key is never in this file: creating a login
+   needs it, so create() explains that instead of faking it.
    ===================================================================== */
+var SB_URL = "https://qdvmhcsummauzzptsuxe.supabase.co";
+var SB_KEY = "sb_publishable_EYC-yyBdLkFbYbOKzYcK1Q_s1gv3-rs";
+var SB_SESSION = "wird.admin.session.v1";
+
 var Accounts = (function(){
-  var KEY = "wird.admin.accounts.v1";
-  var failNext = false;
-  var LATENCY = 200;
+  var session = null;
 
-  var SEED = [
-    {id:"acc_01",name:"أحمد سيد عبد الرحمن",email:"ahmed.sayed@outlook.com",role:"admin",plan:"plus-yearly",status:"active",createdAt:"2024-11-02T10:20:00",lastLoginAt:"2026-12-29T18:40:00",lastActiveAt:"2026-12-29T19:05:00"},
-    {id:"acc_02",name:"منى إبراهيم الشافعي",email:"mona.elsafy@gmail.com",role:"user",plan:"plus",status:"active",createdAt:"2025-02-14T09:10:00",lastLoginAt:"2026-12-29T09:12:00",lastActiveAt:"2026-12-29T09:30:00"},
-    {id:"acc_03",name:"عبد الله ناصر القحطاني",email:"a.alqahtani@gmail.com",role:"user",plan:"plus-yearly",status:"active",createdAt:"2024-08-19T21:05:00",lastLoginAt:"2026-12-28T22:50:00",lastActiveAt:"2026-12-29T06:15:00"},
-    {id:"acc_04",name:"سلمى محمود فتحي",email:"salma.fathy@icloud.com",role:"user",plan:"free",status:"active",createdAt:"2026-12-26T14:30:00",lastLoginAt:"2026-12-29T20:02:00",lastActiveAt:null},
-    {id:"acc_05",name:"يوسف عمرو حجازي",email:"youssef.hegazy@gmail.com",role:"user",plan:"plus",status:"active",createdAt:"2025-06-03T18:44:00",lastLoginAt:"2026-12-29T12:20:00",lastActiveAt:"2026-12-29T12:44:00"},
-    {id:"acc_06",name:"فاطمة الزهراء أنور",email:"fatma.anwar@hotmail.com",role:"user",plan:"free",status:"suspended",createdAt:"2026-03-11T11:15:00",lastLoginAt:"2026-12-18T08:05:00",lastActiveAt:"2026-12-18T08:20:00"},
-    {id:"acc_07",name:"خالد مصطفى الديب",email:"khaled.eldeeb@gmail.com",role:"admin",plan:"plus-yearly",status:"active",createdAt:"2024-05-27T08:00:00",lastLoginAt:"2026-12-29T16:10:00",lastActiveAt:"2026-12-29T16:33:00"},
-    {id:"acc_08",name:"مريم حسن الطوخي",email:"maryam.tokhy@gmail.com",role:"user",plan:"plus",status:"active",createdAt:"2026-11-30T19:25:00",lastLoginAt:"2026-12-27T21:15:00",lastActiveAt:"2026-12-27T21:40:00"},
-    {id:"acc_09",name:"عمر شريف الجندي",email:"omar.elgendy@outlook.com",role:"user",plan:"free",status:"active",createdAt:"2026-12-21T13:40:00",lastLoginAt:null,lastActiveAt:null},
-    {id:"acc_10",name:"نور الهدى سامي",email:"nour.samy@gmail.com",role:"user",plan:"plus",status:"active",createdAt:"2025-09-08T07:55:00",lastLoginAt:"2026-12-25T07:30:00",lastActiveAt:"2026-12-25T08:02:00"},
-    {id:"acc_11",name:"طارق فؤاد السيد",email:"tarek.fouad@gmail.com",role:"user",plan:"free",status:"suspended",createdAt:"2026-07-19T17:20:00",lastLoginAt:"2026-12-02T19:44:00",lastActiveAt:"2026-12-02T20:10:00"},
-    {id:"acc_12",name:"هدى عادل منصور",email:"hoda.mansour@icloud.com",role:"user",plan:"plus-yearly",status:"active",createdAt:"2025-01-22T10:05:00",lastLoginAt:"2026-12-28T11:05:00",lastActiveAt:"2026-12-28T11:52:00"},
-    {id:"acc_13",name:"مصطفى كامل رشدي",email:"mostafa.rashdy@gmail.com",role:"user",plan:"free",status:"active",createdAt:"2026-12-24T16:15:00",lastLoginAt:"2026-12-28T23:12:00",lastActiveAt:null},
-    {id:"acc_14",name:"آية وليد عبد الله",email:"aya.waleed@gmail.com",role:"user",plan:"plus",status:"active",createdAt:"2026-02-16T12:35:00",lastLoginAt:"2026-12-29T15:00:00",lastActiveAt:"2026-12-29T15:26:00"},
-    {id:"acc_15",name:"إسلام رجب شعبان",email:"islam.ragab@outlook.com",role:"user",plan:"free",status:"active",createdAt:"2026-10-05T20:10:00",lastLoginAt:"2026-12-20T18:00:00",lastActiveAt:"2026-12-20T18:12:00"},
-    {id:"acc_16",name:"رنا أحمد الشامي",email:"rana.alshamy@gmail.com",role:"user",plan:"plus",status:"suspended",createdAt:"2025-12-01T09:45:00",lastLoginAt:"2026-11-27T10:10:00",lastActiveAt:"2026-11-27T10:40:00"},
-    {id:"acc_17",name:"يحيى صلاح الدين",email:"yahia.salah@gmail.com",role:"user",plan:"plus-yearly",status:"active",createdAt:"2024-09-14T22:30:00",lastLoginAt:"2026-12-29T19:45:00",lastActiveAt:"2026-12-29T20:10:00"},
-    {id:"acc_18",name:"سارة إمام بركات",email:"sara.barakat@gmail.com",role:"user",plan:"free",status:"active",createdAt:"2026-12-27T11:05:00",lastLoginAt:"2026-12-29T13:00:00",lastActiveAt:null},
-    {id:"acc_19",name:"محمود عبد الحكيم",email:"mahmoud.abdelhakim@gmail.com",role:"user",plan:"plus",status:"active",createdAt:"2025-03-30T14:20:00",lastLoginAt:"2026-12-29T08:20:00",lastActiveAt:"2026-12-29T08:41:00"},
-    {id:"acc_20",name:"دعاء صابر عثمان",email:"doaa.saber@gmail.com",role:"user",plan:"free",status:"active",createdAt:"2026-12-29T19:30:00",lastLoginAt:null,lastActiveAt:null}
-  ];
-
-  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  function clone(o){ return JSON.parse(JSON.stringify(o)); }
-  function isIdle(a){ return !!(a.lastLoginAt && !a.lastActiveAt); }
-
-  function read(){
-    var raw = null;
-    try { raw = localStorage.getItem(KEY); } catch(e){ raw = null; }
-    if(!raw){
-      var seed = clone(SEED);
-      write(seed);
-      return seed;
-    }
+  function baseHeaders(token){
+    var h = {"apikey": SB_KEY, "Content-Type": "application/json"};
+    if(token) h["Authorization"] = "Bearer " + token;
+    return h;
+  }
+  function fail(msg, code){ var e = new Error(msg); e.code = code || "error"; return e; }
+  function stored(){
+    try { return JSON.parse(localStorage.getItem(SB_SESSION) || "null"); } catch(e){ return null; }
+  }
+  function keep(s){
+    session = s;
     try {
-      var parsed = JSON.parse(raw);
-      if(!Array.isArray(parsed)) throw new Error("bad");
-      return parsed;
-    } catch(e){
-      var fresh = clone(SEED);
-      write(fresh);
-      return fresh;
-    }
+      if(s) localStorage.setItem(SB_SESSION, JSON.stringify({refresh_token:s.refresh_token, expires_at:s.expires_at, user:s.user}));
+      else localStorage.removeItem(SB_SESSION);
+    } catch(e){ /* private mode */ }
   }
-  function write(rows){
-    try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch(e){ /* private mode: memory only */ }
+  function pick(j){
+    return {access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at, user:j.user};
   }
 
-  var CMP = {
-    name: function(a,b){ return String(a.name).localeCompare(String(b.name), "ar"); },
-    status: function(a,b){ return (a.status === b.status) ? 0 : (a.status === "active" ? -1 : 1); },
-    role: function(a,b){ return (a.role === b.role) ? 0 : (a.role === "admin" ? -1 : 1); },
-    plan: function(a,b){ return String(a.plan).localeCompare(String(b.plan)); },
-    createdAt: function(a,b){ return new Date(a.createdAt) - new Date(b.createdAt); },
-    lastLoginAt: function(a,b){
-      if(!a.lastLoginAt && !b.lastLoginAt) return 0;
-      if(!a.lastLoginAt) return 1;          /* never signed in sinks to the bottom */
-      if(!b.lastLoginAt) return -1;
-      return new Date(a.lastLoginAt) - new Date(b.lastLoginAt);
+  async function signIn(email, password){
+    var r = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: baseHeaders(),
+      body: JSON.stringify({email: email, password: password})
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok){
+      if(r.status === 400 || r.status === 401) throw fail("البريد أو كلمة المرور مش صح.", "bad_credentials");
+      throw fail(j.msg || j.message || "مش قادر أسجّل الدخول.", "signin_failed");
     }
-  };
-
-  function matches(a, o){
-    if(o.status === "idle"){ if(!isIdle(a)) return false; }
-    else if(o.status && o.status !== "all" && a.status !== o.status) return false;
-    if(o.role && o.role !== "all" && a.role !== o.role) return false;
-    if(o.plan && o.plan !== "all" && a.plan !== o.plan) return false;
-    if(o.q){
-      var q = o.q.trim().toLowerCase();
-      if(q && (a.name+" "+a.email).toLowerCase().indexOf(q) === -1) return false;
-    }
-    return true;
+    keep(pick(j));
+    return j.user;
   }
+
+  async function refresh(){
+    var s = stored();
+    if(!s || !s.refresh_token) return null;
+    var r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: baseHeaders(),
+      body: JSON.stringify({refresh_token: s.refresh_token})
+    });
+    if(!r.ok){ keep(null); return null; }
+    var j = await r.json().catch(function(){ return null; });
+    if(!j || !j.access_token){ keep(null); return null; }
+    keep(pick(j));
+    return session;
+  }
+
+  async function token(){
+    if(!session && !(await refresh())) return null;
+    if(session.expires_at && session.expires_at * 1000 < Date.now() + 60000){
+      if(!(await refresh())) return null;
+    }
+    return session ? session.access_token : null;
+  }
+
+  async function api(path, opts){
+    opts = opts || {};
+    var t = await token();
+    if(!t) throw fail("الجلسة انتهت. سجّل دخول تاني.", "no_session");
+    var r = await fetch(SB_URL + path, {
+      method: opts.method || "GET",
+      headers: Object.assign(baseHeaders(t), opts.headers || {}),
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+    });
+    if(r.status === 401){ keep(null); throw fail("الجلسة انتهت. سجّل دخول تاني.", "no_session"); }
+    var text = await r.text();
+    var data = null;
+    if(text){ try { data = JSON.parse(text); } catch(e){ data = text; } }
+    if(!r.ok){
+      var code = (data && data.code) || r.status;
+      if(code === "42501") throw fail("مفيش صلاحية للحساب ده على جدول profiles.", "forbidden");
+      throw fail((data && (data.message || data.hint)) || ("الطلب فشل (" + r.status + ")."), "http");
+    }
+    return {data: data, headers: r.headers, status: r.status};
+  }
+
+  function mapRow(p){
+    return {
+      id: p.id,
+      name: p.display_name || p.email || "بدون اسم",
+      email: p.email || "",
+      status: p.status || "active",
+      role: p.role || "user",
+      plan: p.plan || "free",
+      createdAt: p.created_at,
+      lastLoginAt: p.last_sign_in_at,
+      lastActiveAt: null            /* not in the schema; never guessed */
+    };
+  }
+
+  var COLS = "select=id,email,display_name,status,role,plan,created_at,last_sign_in_at";
+  var SORT = {name:"display_name", status:"status", role:"role", plan:"plan", createdAt:"created_at", lastLoginAt:"last_sign_in_at"};
 
   return {
-    /* every function below is the seam */
-    list: function(o){
+    /* ---- auth ---- */
+    restore: async function(){
+      if(!(await refresh())) return null;
+      var profile = null;
+      try { profile = await this.me(); } catch(e){ profile = null; }
+      return {session: session, profile: profile};
+    },
+    signIn: signIn,
+    signOut: async function(){
+      var t = session && session.access_token;
+      if(t){ try { await fetch(SB_URL + "/auth/v1/logout", {method:"POST", headers: baseHeaders(t)}); } catch(e){} }
+      keep(null);
+      return true;
+    },
+    me: async function(){
+      var uid = session && session.user && session.user.id;
+      if(!uid) return null;
+      var res = await api("/rest/v1/profiles?" + COLS + "&id=eq." + encodeURIComponent(uid));
+      return (res.data && res.data[0]) || null;
+    },
+
+    /* ---- reads ---- */
+    list: async function(o){
       o = o || {};
-      return wait(LATENCY).then(function(){
-        if(failNext){ failNext = false; throw new Error("تعذّر تحميل الحسابات."); }
-        var all = read();
-        var rows = all.filter(function(a){ return matches(a, o); });
-        var cmp = CMP[o.sort] || CMP.lastLoginAt;
-        var dir = o.dir === "asc" ? 1 : -1;
-        rows.sort(function(a,b){ return cmp(a,b) * dir; });
-        /* never-signed-in accounts always sit at the bottom, whatever the sort */
-        var never = rows.filter(function(a){ return !a.lastLoginAt; });
-        if(o.sort === "lastLoginAt" && never.length && never.length < rows.length){
-          rows = rows.filter(function(a){ return !!a.lastLoginAt; }).concat(never);
-        }
-        return {rows: clone(rows), total: all.length};
+      var parts = [COLS, "limit=200"];
+      var col = SORT[o.sort] || "last_sign_in_at";
+      var dir = o.dir === "asc" ? "asc" : "desc";
+      parts.push("order=" + col + "." + dir + (col === "last_sign_in_at" ? ".nullslast" : ""));
+      if(o.status === "idle") parts.push("last_sign_in_at=is.null");
+      else if(o.status && o.status !== "all") parts.push("status=eq." + encodeURIComponent(o.status));
+      if(o.role && o.role !== "all") parts.push("role=eq." + encodeURIComponent(o.role));
+      if(o.plan && o.plan !== "all") parts.push("plan=eq." + encodeURIComponent(o.plan));
+      if(o.q && o.q.trim()){
+        var q = encodeURIComponent(o.q.trim());
+        parts.push("or=(display_name.ilike.*" + q + "*,email.ilike.*" + q + "*)");
+      }
+      var res = await api("/rest/v1/profiles?" + parts.join("&"), {headers:{"Prefer":"count=exact"}});
+      var total = 0;
+      var cr = res.headers.get("content-range") || "";
+      var m = cr.match(/\/(\d+)$/);
+      if(m) total = parseInt(m[1], 10);
+      var rows = (res.data || []).map(mapRow);
+      if(!m) total = rows.length;
+      return {rows: rows, total: total};
+    },
+    metrics: async function(){
+      var res = await api("/rest/v1/rpc/account_counters", {method:"POST", body:{}});
+      var m = res.data || {};
+      return {
+        total: m.total_accounts || 0,
+        today: m.active_today || 0,
+        week: m.signed_in_this_week || 0,
+        newMonth: m.new_this_month || 0,
+        idle: m.never_used || 0,
+        suspended: m.suspended || 0
+      };
+    },
+    get: async function(id){
+      var res = await api("/rest/v1/profiles?" + COLS + "&id=eq." + encodeURIComponent(id));
+      var row = (res.data && res.data[0]) || null;
+      return row ? mapRow(row) : null;
+    },
+
+    /* ---- writes ---- */
+    create: async function(){
+      throw fail("إنشاء حساب دخول جديد بيتعمل من Supabase (Authentication → Users) أو من دالة على السيرفر — المتصفح معاه مفتاح عام بس ومينفعش يعمل مستخدم.", "not_supported");
+    },
+    update: async function(id, patch){
+      var body = {display_name: patch.name, role: patch.role, plan: patch.plan};
+      await api("/rest/v1/profiles?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", body: body, headers: {"Prefer":"return=representation"}
       });
+      return await this.get(id);
     },
-    metrics: function(){
-      return wait(120).then(function(){
-        var all = read(), today = startOfToday(), month = startOfMonth();
-        var weekAgo = Date.now() - 7*24*3600*1000;
-        return {
-          total: all.length,
-          today: all.filter(function(a){ return a.lastActiveAt && new Date(a.lastActiveAt).getTime() >= today; }).length,
-          week: all.filter(function(a){ return a.lastLoginAt && new Date(a.lastLoginAt).getTime() >= weekAgo; }).length,
-          newMonth: all.filter(function(a){ return new Date(a.createdAt).getTime() >= month; }).length,
-          idle: all.filter(isIdle).length,
-          suspended: all.filter(function(a){ return a.status === "suspended"; }).length
-        };
+    setStatus: async function(id, status){
+      await api("/rest/v1/profiles?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", body: {status: status}, headers: {"Prefer":"return=representation"}
       });
+      return await this.get(id);
     },
-    get: function(id){
-      return wait(80).then(function(){
-        var found = read().filter(function(a){ return a.id === id; })[0];
-        return found ? clone(found) : null;
-      });
-    },
-    create: function(data){
-      return wait(LATENCY).then(function(){
-        var all = read();
-        if(all.some(function(a){ return a.email.toLowerCase() === String(data.email).toLowerCase(); })){
-          throw new Error("البريد ده مستخدم لحساب تاني.");
-        }
-        var row = {
-          id: "acc_" + Date.now().toString(36),
-          name: data.name, email: data.email, role: data.role, plan: data.plan,
-          status: data.status || "active",
-          createdAt: new Date().toISOString(), lastLoginAt: null, lastActiveAt: null
-        };
-        all.push(row); write(all);
-        return clone(row);
-      });
-    },
-    update: function(id, patch){
-      return wait(LATENCY).then(function(){
-        var all = read(), hit = false;
-        all.forEach(function(a){
-          if(a.id !== id) return;
-          hit = true;
-          if(patch.email && all.some(function(o){ return o.id !== id && o.email.toLowerCase() === String(patch.email).toLowerCase(); })){
-            throw new Error("البريد ده مستخدم لحساب تاني.");
-          }
-          for(var k in patch){ if(Object.prototype.hasOwnProperty.call(patch,k)) a[k] = patch[k]; }
-        });
-        if(!hit) throw new Error("الحساب مش موجود.");
-        write(all);
-        return clone(all.filter(function(a){ return a.id === id; })[0]);
-      });
-    },
-    setStatus: function(id, status){
-      return wait(140).then(function(){
-        var all = read(), hit = false;
-        all.forEach(function(a){ if(a.id === id){ a.status = status; hit = true; } });
-        if(!hit) throw new Error("الحساب مش موجود.");
-        write(all);
-        return clone(all.filter(function(a){ return a.id === id; })[0]);
-      });
-    },
-    remove: function(id){
-      return wait(160).then(function(){
-        var all = read();
-        var next = all.filter(function(a){ return a.id !== id; });
-        if(next.length === all.length) throw new Error("الحساب مش موجود.");
-        write(next);
-        return true;
-      });
-    },
-    reset: function(){
-      return wait(120).then(function(){ write(clone(SEED)); return true; });
-    },
-    failNextRequest: function(){ failNext = true; }
+    remove: async function(id){
+      await api("/rest/v1/profiles?id=eq." + encodeURIComponent(id), {method: "DELETE"});
+      return true;
+    }
   };
 })();
 
@@ -1015,12 +1069,11 @@ function pillHTML(a){
 }
 function loginCell(a){
   if(!a.lastLoginAt) return '<span class="cell mono">—<span class="sub flag">لم يدخل بعد</span></span>';
-  var sub = (!a.lastActiveAt) ? '<span class="sub flag">دخل ولم يستخدم</span>' : '';
-  return '<span class="cell mono" title="'+esc(fmtDateTime(a.lastLoginAt))+'" dir="rtl">'+esc(relTime(a.lastLoginAt))+sub+'</span>';
+  return '<span class="cell mono" title="'+esc(fmtDateTime(a.lastLoginAt))+'" dir="rtl">'+esc(relTime(a.lastLoginAt))+'</span>';
 }
 
 function rowHTML(a){
-  var meta = ROLE[a.role] + ' <span class="sep">·</span> ' + PLAN[a.plan];
+  var meta = ROLE[a.role] + ' <span class="sep">·</span> ' + (PLAN[a.plan] || a.plan);
   var login = a.lastLoginAt ? relTime(a.lastLoginAt) : "لم يدخل بعد";
   return '<div class="lrow body" role="row" data-id="'+esc(a.id)+'">'+
     '<div class="c-acct acct" role="cell">'+
@@ -1216,18 +1269,7 @@ sortBtns.forEach(function(b){
 
 $("#btnAdd").addEventListener("click", function(){ openForm(null); });
 
-$("#btnReset").addEventListener("click", function(){
-  Accounts.reset().then(function(){
-    clearFilters();
-    toast("رجعت البيانات التجريبية زي ما كانت.");
-  }).catch(function(e){ toast(e.message || "مش قادر أعيد التعيين."); });
-});
-
-$("#btnFail").addEventListener("click", function(){
-  Accounts.failNextRequest();
-  load(false);
-  toast("الطلب الجاي هيفشل عمدًا — ده اختبار لحالة الخطأ.");
-});
+$("#btnOut").addEventListener("click", function(){ signOutNow(); });
 
 /* rows */
 rowsEl.addEventListener("click", function(ev){
@@ -1353,6 +1395,8 @@ function openForm(acc){
     : "الحساب بيتضاف محليًا في المتصفح ده. مفيش إيميل تأكيد بيتبعت.";
   fName.value = acc ? acc.name : "";
   fEmail.value = acc ? acc.email : "";
+  fEmail.readOnly = !!acc;
+  $("#fEmailHint").hidden = !acc;
   fRoleSel.value = acc ? acc.role : "user";
   fPlanSel.value = acc ? acc.plan : "free";
   fStatusSel.value = acc ? acc.status : "active";
@@ -1446,9 +1490,91 @@ document.addEventListener("keydown", function(ev){
   }
 });
 
+/* ---------- gate ---------- */
+var gate = $("#gate"), gateForm = $("#gateForm"), gEmail = $("#gEmail"), gPass = $("#gPass");
+var gErr = $("#gErr"), gSubmit = $("#gSubmit"), gNote = $("#gNote"), gOut = $("#gOut");
+
+function gateNote(html, showOut){
+  gNote.innerHTML = html || "";
+  gNote.hidden = !html;
+  gOut.hidden = !showOut;
+}
+
+function showGate(state, profile){
+  gate.hidden = false;
+  document.body.classList.add("locked");
+  gErr.textContent = "";
+  if(state === "notadmin"){
+    gateForm.hidden = true;
+    gateNote('الحساب «' + esc((profile && (profile.email || profile.display_name)) || "") + '» مش مدير، واللوحة دي للمدراء بس. لو المفروض يكون مدير، خلّي <code>role = admin</code> في جدول profiles.', true);
+  } else if(state === "noprofile"){
+    gateForm.hidden = true;
+    gateNote('الدخول نجح، بس مفيش صف للحساب ده في جدول profiles، فمش قادر أتأكد إنه مدير.', true);
+  } else {
+    gateForm.hidden = false;
+    gateNote('لسه مفيش حساب مدير؟ اتعمل أول مستخدم من Supabase ← Authentication ← Users، وبعدها خلّي <code>role = admin</code> في جدول profiles.', false);
+  }
+  if(state === "signin") setTimeout(function(){ if(!gateForm.hidden) gEmail.focus(); }, 60);
+}
+
+function unlock(profile){
+  gate.hidden = true;
+  document.body.classList.remove("locked");
+  if(profile){
+    var nm = profile.display_name || profile.email || "مدير";
+    $("#whoName").textContent = nm;
+    $("#whoAv").textContent = initial(nm);
+  }
+  load(true);
+}
+
+function signOutNow(){
+  Accounts.signOut().then(function(){
+    document.body.classList.remove("locked");
+    gateForm.hidden = false;
+    gPass.value = "";
+    gSubmit.disabled = false; gSubmit.textContent = "دخول";
+    showGate("signin");
+    gateNote("اتسجلت خروج.", false);
+    setTimeout(function(){ gEmail.focus(); }, 80);
+  });
+}
+
+gateForm.addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var email = gEmail.value.trim(), pass = gPass.value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ gErr.textContent = "اكتب بريد صحيح."; gEmail.focus(); return; }
+  if(!pass){ gErr.textContent = "اكتب كلمة المرور."; gPass.focus(); return; }
+  gErr.textContent = "";
+  gSubmit.disabled = true; gSubmit.textContent = "بيدخل…";
+  Accounts.signIn(email, pass).then(function(){
+    return Accounts.me();
+  }).then(function(profile){
+    gSubmit.disabled = false; gSubmit.textContent = "دخول";
+    if(!profile) return showGate("noprofile");
+    if(profile.role !== "admin") return showGate("notadmin", profile);
+    gPass.value = "";
+    unlock(profile);
+  }).catch(function(e){
+    gSubmit.disabled = false; gSubmit.textContent = "دخول";
+    gErr.textContent = e.message || "مش قادر أسجّل الدخول.";
+    if(e.code === "bad_credentials"){
+      gateNote('لو المشروع لسه جديد: اتعمل أول مستخدم من Supabase ← Authentication ← Users، وبعدها خلّي <code>role = admin</code> في جدول profiles.', false);
+    }
+  });
+});
+
+gOut.addEventListener("click", signOutNow);
+
 /* ---------- boot ---------- */
 markSort();
-load(true);
+document.body.classList.add("locked");
+Accounts.restore().then(function(r){
+  if(r && r.profile && r.profile.role === "admin"){ unlock(r.profile); return; }
+  if(r && r.session && r.profile) return showGate("notadmin", r.profile);
+  if(r && r.session) return showGate("noprofile");
+  showGate("signin");
+}).catch(function(){ showGate("signin"); });
 })();
 </script>
 </body>
