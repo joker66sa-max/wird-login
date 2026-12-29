@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090a">
+<title>كلمة مرور جديدة — ورد</title>
+<style>
+  :root{
+    --bg:#08090a; --card:#12120f; --line:rgba(239,232,216,.09);
+    --cream:#efe8d8; --dim:#aba493; --sage:#8fae96; --bad:#d98b7f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--cream);
+    font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    display:grid;place-items:center;padding:24px;
+    background-image:radial-gradient(120% 60% at 50% -10%,rgba(143,174,150,.07),transparent 70%);
+  }
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(75% 60% at 50% 50%,transparent 45%,rgba(0,0,0,.55) 100%)}
+  .moon{position:fixed;top:9%;inset-inline-end:13%;width:34px;height:34px;border-radius:50%;
+    box-shadow:inset -9px 4px 0 0 rgba(239,232,216,.72);filter:drop-shadow(0 0 14px rgba(239,232,216,.18));
+    opacity:.9;pointer-events:none}
+  @media(min-width:900px){.moon{width:44px;height:44px;box-shadow:inset -12px 5px 0 0 rgba(239,232,216,.72)}}
+  main{width:100%;max-width:420px;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:22px;color:var(--dim);font-size:.8125rem}
+  .brand b{color:var(--cream);font-size:1rem;letter-spacing:.02em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  h1{font-size:1.375rem;line-height:1.5;margin:0 0 6px;font-weight:700}
+  .sub{margin:0 0 20px;color:var(--dim);font-size:.875rem;line-height:1.85}
+  .field{margin:0 0 16px}
+  label{display:block;font-size:.8125rem;color:var(--dim);margin-bottom:8px}
+  input{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:#0c0c0a;color:var(--cream);font-size:1rem;font-family:inherit;direction:ltr;text-align:left}
+  input:focus-visible{outline:2px solid var(--sage);outline-offset:2px;border-color:rgba(143,174,150,.5)}
+  input.bad{border-color:rgba(217,139,127,.6)}
+  .err{min-height:1.25rem;margin:6px 0 0;font-size:.75rem;color:var(--bad);line-height:1.6}
+  .btn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--sage);color:#0b0d0b;
+    font-size:.9375rem;font-weight:700;font-family:inherit;cursor:pointer;transition:filter .15s,transform .1s}
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.6;cursor:default;filter:none;transform:none}
+  .btn:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+  a.link{color:var(--sage);text-decoration:none;border-bottom:1px solid rgba(143,174,150,.35)}
+  a.link:hover{color:var(--cream);border-color:var(--cream)}
+  a.link:focus-visible{outline:2px solid var(--sage);outline-offset:3px;border-radius:4px}
+  .note{margin:16px 0 0;padding:12px;border-radius:12px;border:1px solid rgba(143,174,150,.22);
+    background:rgba(143,174,150,.07);font-size:.8125rem;line-height:1.8;color:#cfd8cf}
+  .note.bad{border-color:rgba(217,139,127,.35);background:rgba(217,139,127,.08);color:#e6b3aa}
+  [hidden]{display:none!important}
+  .foot{margin-top:18px;text-align:center;font-size:.75rem;color:var(--dim)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="moon" aria-hidden="true"></div>
+<main>
+  <div class="brand"><b>ورد</b><span>لوحة الحسابات</span></div>
+
+  <div class="card">
+    <h1 id="title">كلمة مرور جديدة</h1>
+    <p class="sub" id="sub">حدّد كلمة مرور جديدة لحسابك في ورد.</p>
+
+    <div id="stateCheck">
+      <p class="note">بنتأكد من اللينك…</p>
+    </div>
+
+    <div id="stateBad" hidden>
+      <p class="note bad" id="badMsg">اللينك ده مش صالح أو انتهت صلاحيته.</p>
+      <p class="sub" style="margin-top:16px">اطلب لينك جديد من صفحة الدخول: <a class="link" href="https://joker66sa-max.github.io/wird-login/">صفحة الدخول</a></p>
+    </div>
+
+    <form id="form" novalidate hidden>
+      <div class="field">
+        <label for="pw">كلمة المرور الجديدة</label>
+        <input id="pw" type="password" autocomplete="new-password" dir="ltr" aria-describedby="pw-err">
+        <p class="err" id="pw-err" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="pw2">تأكيد كلمة المرور</label>
+        <input id="pw2" type="password" autocomplete="new-password" dir="ltr" aria-describedby="pw2-err">
+        <p class="err" id="pw2-err" role="alert"></p>
+      </div>
+      <button class="btn" id="cta" type="submit">حفظ كلمة المرور</button>
+      <p class="err" id="form-err" role="alert" style="text-align:center"></p>
+    </form>
+
+    <div id="stateDone" hidden>
+      <p class="note">تم تغيير كلمة المرور. تقدر تدخل اللوحة بكلمة المرور الجديدة.</p>
+      <p class="sub" style="margin-top:16px"><a class="link" href="https://joker66sa-max.github.io/wird-login/admin/">الدخول إلى لوحة الحسابات</a></p>
+    </div>
+  </div>
+
+  <p class="foot">ورد · لوحة الحسابات</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var SB_URL = "https://qdvmhcsummauzzptsuxe.supabase.co";
+  var SB_KEY = "sb_publishable_EYC-yyBdLkFbYbOKzYcK1Q_s1gv3-rs";
+
+  var el = function(id){ return document.getElementById(id); };
+  var stateCheck = el("stateCheck"), stateBad = el("stateBad"), form = el("form"), stateDone = el("stateDone");
+  var pw = el("pw"), pw2 = el("pw2"), cta = el("cta"), title = el("title"), sub = el("sub");
+
+  function parseHash(){
+    var out = {};
+    var raw = (location.hash || "").replace(/^#/, "");
+    if(!raw) return out;
+    raw.split("&").forEach(function(pair){
+      var i = pair.indexOf("=");
+      if(i < 0) return;
+      out[decodeURIComponent(pair.slice(0,i))] = decodeURIComponent(pair.slice(i+1).replace(/\+/g," "));
+    });
+    return out;
+  }
+
+  function bad(msg){
+    stateCheck.hidden = true; form.hidden = true; stateDone.hidden = true;
+    stateBad.hidden = false;
+    el("badMsg").textContent = msg;
+    title.textContent = "اللينك مش صالح";
+    sub.hidden = true;
+  }
+
+  function setErr(input, box, msg){
+    box.textContent = msg || "";
+    input.classList.toggle("bad", !!msg);
+    if(msg) input.setAttribute("aria-invalid","true"); else input.removeAttribute("aria-invalid");
+  }
+
+  var h = parseHash();
+  var token = h.access_token || "";
+  var expired = h.error_description || h.error || "";
+
+  if(expired){ bad("اللينك انتهت صلاحيته. اطلب لينك جديد."); return; }
+  if(!token){ bad("افتح اللينك اللي وصلك في الإيميل كامل، أو اطلب لينك جديد."); return; }
+
+  // token is in the URL; do not leave it there
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
+
+  stateCheck.hidden = true;
+  form.hidden = false;
+  pw.focus();
+
+  form.addEventListener("submit", async function(ev){
+    ev.preventDefault();
+    if(cta.disabled) return;
+    var a = pw.value, b = pw2.value, ok = true;
+    if(a.length < 8){ setErr(pw, el("pw-err"), "٨ أحرف على الأقل"); ok = false; }
+    else setErr(pw, el("pw-err"), "");
+    if(b !== a){ setErr(pw2, el("pw2-err"), "كلمتين المرور مش زي بعض"); ok = false; }
+    else setErr(pw2, el("pw2-err"), "");
+    el("form-err").textContent = "";
+    if(!ok) return;
+
+    cta.disabled = true;
+    cta.textContent = "بنحفظ…";
+    try{
+      var r = await fetch(SB_URL + "/auth/v1/user", {
+        method: "PUT",
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ password: a })
+      });
+      if(!r.ok){
+        var j = {};
+        try { j = await r.json(); } catch(e){}
+        if(r.status === 401 || r.status === 403) throw new Error("اللينك انتهت صلاحيته. اطلب لينك جديد.");
+        throw new Error((j && (j.msg || j.message)) || ("مش قادر أحفظ كلمة المرور (" + r.status + ")."));
+      }
+      form.hidden = true;
+      stateDone.hidden = false;
+      title.textContent = "تم";
+      sub.hidden = true;
+    }catch(err){
+      el("form-err").textContent = err.message || "حصل خطأ. جرّب تاني.";
+      cta.disabled = false;
+      cta.textContent = "حفظ كلمة المرور";
+    }
+  });
+})();
+</script>
+</body>
+</html>
