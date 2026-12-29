@@ -335,6 +335,8 @@ input:focus-visible{outline:none}
 <script>
 (function(){
   "use strict";
+  var SB_URL = "https://qdvmhcsummauzzptsuxe.supabase.co";
+  var SB_KEY = "sb_publishable_EYC-yyBdLkFbYbOKzYcK1Q_s1gv3-rs";
   document.documentElement.classList.add("js");
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -542,9 +544,36 @@ input:focus-visible{outline:none}
   pass.addEventListener("input",function(){ if(passErr.classList.contains("on")) setErr(pass,passErr,""); });
 
   document.getElementById("google").addEventListener("click",function(){ note.hidden = false; });
-  ["forgot","signup"].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el) el.addEventListener("click",function(e){ e.preventDefault(); });
+  var signupLink=document.getElementById("signup");
+  if(signupLink) signupLink.addEventListener("click",function(e){ e.preventDefault(); });
+
+  /* ---------- forgot password: real recovery email ---------- */
+  var forgot=document.getElementById("forgot");
+  if(forgot) forgot.addEventListener("click", async function(e){
+    e.preventDefault();
+    var v = email.value.trim();
+    if(!validEmail(v)){
+      setErr(email,emailErr,"اكتب بريدك الإلكتروني الأول، وبعدين اضغط «نسيت كلمة المرور؟»");
+      email.focus();
+      return;
+    }
+    setErr(email,emailErr,"");
+    note.hidden = false;
+    note.textContent = "بنجهّز لينك إعادة التعيين…";
+    forgot.setAttribute("aria-busy","true");
+    try{
+      var r = await fetch(SB_URL + "/auth/v1/recover", {
+        method:"POST",
+        headers:{"apikey":SB_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({ email:v, redirect_to:"https://joker66sa-max.github.io/wird-login/reset/" })
+      });
+      if(!r.ok) throw new Error(String(r.status));
+      note.textContent = "لو البريد ده متسجل عندنا، وصلك لينك لإعادة تعيين كلمة المرور. افتحه وحدّد كلمة مرور جديدة.";
+    }catch(err){
+      note.textContent = "مش قادر أبعت اللينك دلوقتي. جرّب تاني بعد شوية.";
+    }finally{
+      forgot.removeAttribute("aria-busy");
+    }
   });
   var terms=document.querySelector(".terms");
   terms.addEventListener("click",function(e){ if(e.target.tagName==="A") e.preventDefault(); });
