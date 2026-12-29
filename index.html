@@ -335,6 +335,15 @@ input:focus-visible{outline:none}
 <script>
 (function(){
   "use strict";
+  /* recovery links land on this page when the project falls back to its Site URL:
+     hand the token to the reset page instead of dropping it */
+  (function(){
+    var h = window.location.hash || "";
+    if(h.indexOf("access_token=") > -1 && h.indexOf("type=recovery") > -1){
+      window.location.replace("https://joker66sa-max.github.io/wird-login/reset/" + h);
+      return;
+    }
+  })();
   var SB_URL = "https://qdvmhcsummauzzptsuxe.supabase.co";
   var SB_KEY = "sb_publishable_EYC-yyBdLkFbYbOKzYcK1Q_s1gv3-rs";
   document.documentElement.classList.add("js");
