@@ -552,7 +552,40 @@ input:focus-visible{outline:none}
   email.addEventListener("input",function(){ if(emailErr.classList.contains("on")) setErr(email,emailErr,""); });
   pass.addEventListener("input",function(){ if(passErr.classList.contains("on")) setErr(pass,passErr,""); });
 
-  document.getElementById("google").addEventListener("click",function(){ note.hidden = false; });
+  /* Google: same redirect Supabase's signInWithOAuth({provider:"google"}) builds,
+     without pulling the SDK into a page that makes no other requests. */
+  var SESSION_KEY = "wird.session.v1";
+  function jwtEmail(t){
+    try{
+      var b = t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      while(b.length % 4) b += "=";
+      return (JSON.parse(decodeURIComponent(escape(atob(b)))) || {}).email || "";
+    }catch(e){ return ""; }
+  }
+  function signedIn(email){
+    note.hidden = false;
+    note.textContent = "تم تسجيل الدخول" + (email ? " بحساب " + email : "") + ".";
+    var out = document.createElement("button");
+    out.type = "button";
+    out.className = "forgot";
+    out.textContent = "تسجيل الخروج";
+    out.addEventListener("click", function(){
+      try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+      window.location.href = window.location.origin + window.location.pathname;
+    });
+    note.appendChild(document.createTextNode(" "));
+    note.appendChild(out);
+  }
+  var gbtn = document.getElementById("google");
+  gbtn.addEventListener("click", function(){
+    if(gbtn.disabled) return;
+    gbtn.disabled = true;
+    gbtn.setAttribute("aria-busy","true");
+    note.hidden = false;
+    note.textContent = "بنجهّز الدخول بحساب Google…";
+    var back = window.location.origin + window.location.pathname;
+    window.location.href = SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(back);
+  });
   var signupLink=document.getElementById("signup");
   if(signupLink) signupLink.addEventListener("click",function(e){ e.preventDefault(); });
 
@@ -603,6 +636,40 @@ input:focus-visible{outline:none}
     edgeAt=[1,1,1,1];
     if(hint) hint.classList.add("gone");
   }
+
+  /* ---------- return from Google ---------- */
+  (function(){
+    var h = window.location.hash || "";
+    if(!h || h.length < 2) {
+      try{
+        var saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if(saved && saved.email) signedIn(saved.email);
+      }catch(e){}
+      return;
+    }
+    var q = new URLSearchParams(h.slice(1));
+    if(q.get("type") === "recovery") return;
+    if(q.get("error") || q.get("error_description")){
+      note.hidden = false;
+      note.textContent = "مش قادر أدخّلك بحساب Google: " + (q.get("error_description") || q.get("error"));
+      history.replaceState(null,"",window.location.pathname + window.location.search);
+      return;
+    }
+    var at = q.get("access_token");
+    if(!at) return;
+    var secs = parseInt(q.get("expires_in"),10) || 3600;
+    var email2 = jwtEmail(at);
+    try{
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        access_token: at,
+        refresh_token: q.get("refresh_token") || "",
+        expires_at: Date.now() + secs*1000,
+        email: email2
+      }));
+    }catch(e){}
+    history.replaceState(null,"",window.location.pathname + window.location.search);
+    signedIn(email2);
+  })();
 })();
 </script>
 </body>
