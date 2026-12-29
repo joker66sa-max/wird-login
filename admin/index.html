@@ -497,7 +497,6 @@ body.locked .app{visibility:hidden}
       <span><b>ورد</b><small>لوحة الحسابات</small></span>
     </div>
     <div class="top-end">
-      <span class="chip-mock"><i></i>بيانات تجريبية</span>
       <div class="who"><span class="av" id="whoAv">م</span><span class="nm" id="whoName">—</span></div>
     </div>
   </header>
@@ -572,7 +571,7 @@ body.locked .app{visibility:hidden}
 
   <div class="foot">
     <span id="footcount">—</span>
-    <span>ورد · لوحة الحسابات · نسخة تجريبية</span>
+    <span>ورد · لوحة الحسابات</span>
   </div>
 
 </div>
@@ -605,7 +604,7 @@ body.locked .app{visibility:hidden}
     <div id="dNote"></div>
     <div class="danger-zone">
       <button class="linkbtn danger" id="dDel" type="button">حذف الحساب نهائيًا</button>
-      <p>الحساب هيتشال من النسخة التجريبية ومش هينفع ترجع بعد كده.</p>
+      <p>الحساب هيتشال من قاعدة البيانات نهائيًا ومش هينفع ترجع بعد كده.</p>
     </div>
   </div>
   <footer>
@@ -1002,7 +1001,11 @@ var Accounts = (function(){
     },
     metrics: async function(){
       var res = await api("/rest/v1/rpc/account_counters", {method:"POST", body:{}});
-      var m = res.data || {};
+      var d = res.data;
+      var m = Array.isArray(d) ? d[0] : d;
+      if(!m || typeof m.total_accounts !== "number"){
+        throw fail("رد غير متوقع من account_counters: " + String(JSON.stringify(d)).slice(0,140), "bad_shape");
+      }
       return {
         total: m.total_accounts || 0,
         today: m.active_today || 0,
@@ -1455,7 +1458,7 @@ fForm.addEventListener("submit", function(ev){
 var delDlg = $("#delDlg"), pendingDelete = null;
 function openDelete(acc){
   pendingDelete = acc;
-  $("#delText").textContent = "هيتشال حساب «" + acc.name + "» وكل بياناته من النسخة التجريبية. مش هينفع ترجع بعد كده.";
+  $("#delText").textContent = "هيتشال حساب «" + acc.name + "» وكل بياناته من قاعدة البيانات نهائيًا. مش هينفع ترجع بعد كده.";
   delDlg.showModal();
 }
 $("#delNo").addEventListener("click", function(){ pendingDelete = null; delDlg.close(); });
