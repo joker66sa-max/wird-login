@@ -220,6 +220,11 @@ input:-webkit-autofill:focus{
   background:rgba(143,174,150,.07);
   font-size:.8125rem;line-height:1.75;color:#cfd8cf;
 }
+.note .out{
+  background:none;border:0;padding:0;margin:0 0 0 .35rem;font:inherit;
+  color:var(--sage);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.note .out:hover,.note .out:focus-visible{color:var(--cream)}
 .note[hidden]{display:none}
 .terms{margin:1.5rem 0 0;text-align:center;font-size:.75rem;color:var(--dim);line-height:1.95}
 .terms a{color:var(--muted);text-decoration:none;padding:.35rem .15rem;margin:-.35rem 0;border-radius:6px}
@@ -567,7 +572,7 @@ input:focus-visible{outline:none}
     note.textContent = "تم تسجيل الدخول" + (email ? " بحساب " + email : "") + ".";
     var out = document.createElement("button");
     out.type = "button";
-    out.className = "forgot";
+    out.className = "out";
     out.textContent = "تسجيل الخروج";
     out.addEventListener("click", function(){
       try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
