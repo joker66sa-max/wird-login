@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفكرة</title>
+<style>
+  :root{--cream:#efe8d8;--sage:#8fae96}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:#08090a;font-family:system-ui,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--cream);overflow:hidden;position:relative}
+  .vignette{position:fixed;inset:0;pointer-events:none;background:
+    radial-gradient(120% 80% at 50% -10%,rgba(143,174,150,.07),transparent 60%),
+    radial-gradient(100% 100% at 50% 50%,transparent 35%,rgba(0,0,0,.85) 100%)}
+  #stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  .moon{position:fixed;top:9%;inset-inline-end:13%;width:44px;height:44px;pointer-events:none;
+    filter:drop-shadow(0 0 14px rgba(239,232,216,.35));animation:breathe 11s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:.9;transform:scale(1.05)}}
+  .card{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(380px,86vw);
+    background:rgba(18,18,15,.72);border:1px solid rgba(239,232,216,.12);border-radius:20px;
+    padding:28px 24px;backdrop-filter:blur(6px)}
+  .card h1{margin:0 0 6px;font-size:22px}
+  .card p{margin:0 0 18px;font-size:13px;color:#aba493}
+  .card label{display:block;font-size:13px;margin:12px 0 6px}
+  .card input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(239,232,216,.14);
+    background:rgba(0,0,0,.35);color:var(--cream);font:inherit}
+  .card button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;background:var(--sage);
+    color:#0d0f0d;font:inherit;font-weight:600}
+  .hint{position:fixed;bottom:22px;left:0;right:0;text-align:center;font-size:12px;color:rgba(239,232,216,.5);
+    transition:opacity .5s;pointer-events:none}
+  .bloom{position:fixed;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(239,232,216,.30),rgba(143,174,150,.10) 45%,transparent 70%);
+    animation:bloom 950ms ease-out forwards}
+  @keyframes bloom{from{transform:scale(.35);opacity:1}to{transform:scale(1.5);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="vignette"></div>
+<svg class="moon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M46 40.5A21 21 0 1 1 24.6 9a17 17 0 0 0 21.4 31.5Z" fill="#efe8d8" opacity=".92"/>
+</svg>
+<div class="card" id="card">
+  <h1>تسجيل الدخول</h1>
+  <p>أدخل بريدك وكلمة المرور للوصول إلى حسابك.</p>
+  <label>البريد الإلكتروني</label>
+  <input placeholder="name@example.com">
+  <label>كلمة المرور</label>
+  <input type="password" placeholder="••••••••">
+  <button>تسجيل الدخول</button>
+</div>
+<div class="hint" id="hint">المس طرف الشاشة لتظهر النجوم</div>
+<script>
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');
+let W,H,stars=[],opened={top:false,right:false,bottom:false,left:false},raf=null,t0=performance.now();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function build(){
+  W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+  cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+  const n=Math.min(240,Math.round(innerWidth*innerHeight/4200));
+  stars=[];
+  for(let i=0;i<n;i++){
+    let x=Math.random()*W,y=Math.random()*H;
+    const d=[y,x,H-y,W-x],e=d.indexOf(Math.min(...d));
+    const edge=['top','right','bottom','left'][e];
+    stars.push({x,y,r:(.3+Math.random()*1.6)*devicePixelRatio,a:.35+Math.random()*.65,
+      ph:Math.random()*Math.PI*2,edge,depth:Math.min(1,d[e]/Math.max(W,H)),t:reduce?1:0});
+  }
+}
+function draw(now){
+  const el=(now-t0)/1000;
+  cx.clearRect(0,0,W,H);
+  let alive=false;
+  for(const s of stars){
+    const target=reduce?1:(opened[s.edge]?1:0);
+    if(Math.abs(s.t-target)>0.001){s.t+=(target-s.t)*0.08;alive=true}
+    if(s.t<0.01)continue;
+    const tw=reduce?1:(.65+.35*Math.sin(el*1.6+s.ph));
+    cx.globalAlpha=s.a*s.t*tw;
+    cx.fillStyle='#efe8d8';
+    cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill();
+  }
+  cx.globalAlpha=1;
+  raf=alive?requestAnimationFrame(draw):null;
+}
+function kick(){if(!raf){t0=performance.now();raf=requestAnimationFrame(draw)}}
+addEventListener('pointerdown',e=>{
+  const card=document.getElementById('card').getBoundingClientRect();
+  if(e.clientX>=card.left&&e.clientX<=card.right&&e.clientY>=card.top&&e.clientY<=card.bottom)return;
+  const d=[e.clientY,innerWidth-e.clientX,innerHeight-e.clientY,e.clientX];
+  opened[['top','right','bottom','left'][d.indexOf(Math.min(...d))]]=true;
+  document.getElementById('hint').style.opacity=0;
+  const b=document.createElement('div');b.className='bloom';
+  b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1000);
+  kick();
+});
+addEventListener('resize',()=>{build();kick()});
+build();
+if(reduce){Object.keys(opened).forEach(k=>opened[k]=true);kick()}
+if(location.search.includes('demo')){
+  const q=new URLSearchParams(location.search).get('demo');
+  (q==='2'?['top','left']:['top']).forEach(k=>opened[k]=true);kick();
+}
+</script>
+</body>
+</html>
