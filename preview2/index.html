@@ -75,20 +75,20 @@ body{
 @keyframes seam{from{opacity:.35}to{opacity:1}}
 
 /* the reel: what wird does, drifting past like a quiet reminder */
-.brand__mid{position:relative;z-index:1;display:flex;flex-direction:column;gap:calc(30 * var(--u))}
+.brand__mid{position:relative;z-index:1;display:flex;flex-direction:column;gap:calc(28 * var(--u));min-height:0}
 .reel{
-  position:relative;z-index:1;overflow:hidden;padding-inline:calc(8 * var(--u));
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(22 * var(--u)),#000 calc(100% - 22 * var(--u)),transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0,#000 calc(22 * var(--u)),#000 calc(100% - 22 * var(--u)),transparent 100%);
+  position:relative;z-index:1;flex:none;height:calc(196 * var(--u));overflow:hidden;padding-inline:calc(8 * var(--u));
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(46 * var(--u)),#000 calc(100% - 46 * var(--u)),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 calc(46 * var(--u)),#000 calc(100% - 46 * var(--u)),transparent 100%);
 }
 .reel__track{display:flex;gap:calc(12 * var(--u));width:max-content;animation:reel 52s linear infinite;will-change:transform}
 @keyframes reel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .reel:hover .reel__track{animation-play-state:paused}
 .card{
-  flex:none;width:calc(196 * var(--u));height:calc(184 * var(--u));padding:calc(18 * var(--u));
+  flex:none;width:calc(196 * var(--u));height:calc(196 * var(--u));padding:calc(18 * var(--u));
   display:flex;flex-direction:column;justify-content:space-between;gap:calc(9 * var(--u));
   border:1px solid rgba(255,255,255,.09);border-radius:calc(14 * var(--u));
-  background:rgba(10,15,24,.42);
+  background:linear-gradient(180deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,.012) 34%,rgba(10,15,24,.40) 100%);
   -webkit-backdrop-filter:blur(14px) saturate(.85);backdrop-filter:blur(14px) saturate(.85);
 }
 .card__i{
@@ -146,6 +146,13 @@ h1 .line:nth-child(3) > span{animation-delay:.56s}
   transform:scaleX(0);transform-origin:right;
   animation:draw 1.2s var(--expo) forwards 1.02s;
 }
+.marks{
+  position:relative;z-index:1;flex:none;
+  display:flex;align-items:center;gap:calc(13 * var(--u));
+  font-size:calc(11.5 * var(--u));letter-spacing:.03em;color:rgba(243,236,221,.40);
+  animation:fadeUp 1s var(--expo) both 1.05s;
+}
+.marks i{display:block;width:1px;height:calc(9 * var(--u));background:rgba(255,255,255,.16)}
 .brandfoot{
   position:relative;z-index:1;
   font-size:calc(12 * var(--u));color:var(--ink-3);
@@ -303,7 +310,14 @@ input:focus-visible{outline:none}
   h1{font-size:28px;line-height:1.2}
   .promise{font-size:14px;margin-top:14px;padding-bottom:12px}
   .promise::after{width:96px}
-  .brandfoot{font-size:11px;margin-top:16px}
+  .marks{
+  position:relative;z-index:1;flex:none;
+  display:flex;align-items:center;gap:calc(13 * var(--u));
+  font-size:calc(11.5 * var(--u));letter-spacing:.03em;color:rgba(243,236,221,.40);
+  animation:fadeUp 1s var(--expo) both 1.05s;
+}
+.marks i{display:block;width:1px;height:calc(9 * var(--u));background:rgba(255,255,255,.16)}
+.brandfoot{font-size:11px;margin-top:16px}
   .signin{padding:18px 18px 20px;justify-content:flex-start}
   .form{max-width:none}
   h2{font-size:26px}
@@ -323,7 +337,14 @@ input:focus-visible{outline:none}
 }
 @media (max-width:739.98px) and (max-height:700px){
   .brand{min-height:34dvh}
-  .brandfoot{display:none}
+  .marks{
+  position:relative;z-index:1;flex:none;
+  display:flex;align-items:center;gap:calc(13 * var(--u));
+  font-size:calc(11.5 * var(--u));letter-spacing:.03em;color:rgba(243,236,221,.40);
+  animation:fadeUp 1s var(--expo) both 1.05s;
+}
+.marks i{display:block;width:1px;height:calc(9 * var(--u));background:rgba(255,255,255,.16)}
+.brandfoot{display:none}
   h1{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -370,7 +391,9 @@ input:focus-visible{outline:none}
       </div>
     </div>
 
-    <div class="brandfoot">مواقيت الصلاة والأذكار</div>
+    <div class="marks" aria-hidden="true">
+      <span>مواقيت الصلاة</span><i></i><span>الأذكار</span><i></i><span>الورد اليومي</span>
+    </div>
   </section>
 
   <section class="signin">
