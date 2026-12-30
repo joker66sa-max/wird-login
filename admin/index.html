@@ -247,6 +247,9 @@ select:focus{border-color:rgba(143,174,150,.5);box-shadow:0 0 0 3px rgba(143,174
 }
 .namebtn:hover{color:#fff;text-decoration:underline;text-decoration-color:rgba(143,174,150,.6);text-underline-offset:3px}
 .mail{display:block;font-size:.73rem;color:#948d80;line-height:1.5;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prov{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:999px;
+  font-size:.64rem;line-height:1.5;color:#b9c9bb;background:rgba(143,174,150,.13);
+  border:1px solid rgba(143,174,150,.28);vertical-align:middle;direction:rtl}
 .cell{font-size:.8rem;color:#d8d2c4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell.mono{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.76rem}
 .cell .sub{display:block;font-size:.68rem;color:var(--dim);line-height:1.4}
@@ -610,6 +613,7 @@ body.locked .app{visibility:hidden}
     <h4>البيانات</h4>
     <dl class="kv">
       <dt>الدور</dt><dd id="dRole">—</dd>
+      <dt>طريقة الدخول</dt><dd id="dProv">—</dd>
       <dt>الخطة</dt><dd id="dPlan">—</dd>
       <dt>تاريخ الإنشاء</dt><dd class="mono" id="dCreated">—</dd>
       <dt>آخر دخول</dt><dd id="dLogin">—</dd>
@@ -970,7 +974,8 @@ var Accounts = (function(){
       plan: p.plan || "free",
       createdAt: p.created_at,
       lastLoginAt: p.last_sign_in_at,
-      lastActiveAt: null            /* not in the schema; never guessed */
+      lastActiveAt: null,           /* not in the schema; never guessed */
+      provider: p.provider || "email"
     };
   }
 
@@ -1038,6 +1043,16 @@ var Accounts = (function(){
         idle: m.never_used || 0,
         suspended: m.suspended || 0
       };
+    },
+    providers: async function(){
+      /* which auth provider each account signs in with (google / email).
+         There is no password anywhere: profiles has no such column. */
+      try{
+        var res = await api("/rest/v1/rpc/account_providers", {method:"POST", body:{}});
+        var map = {};
+        (res.data || []).forEach(function(r){ if(r && r.id) map[r.id] = r.provider; });
+        return map;
+      }catch(e){ return {}; }
     },
     get: async function(id){
       var res = await api("/rest/v1/profiles?" + COLS + "&id=eq." + encodeURIComponent(id));
@@ -1141,6 +1156,7 @@ function rowHTML(a){
       '<span class="nm">'+
         '<button class="namebtn" type="button" data-open="'+esc(a.id)+'" aria-label="تفاصيل حساب '+esc(a.name)+'">'+esc(a.name)+'</button>'+
         '<span class="mail">'+esc(a.email)+'</span>'+
+        (a.provider === "google" ? '<span class="prov">بجوجل</span>' : '')+
       '</span>'+
     '</div>'+
     '<div class="c-status" role="cell">'+pillHTML(a)+'</div>'+
@@ -1259,9 +1275,12 @@ function load(showSkeleton){
   load.token = token;
   return Promise.all([
     Accounts.list(state),
-    Accounts.metrics()
+    Accounts.metrics(),
+    Accounts.providers()
   ]).then(function(res){
     if(load.token !== token) return;
+    var provMap = res[2] || {};
+    res[0].rows.forEach(function(r){ if(provMap[r.id]) r.provider = provMap[r.id]; });
     cache.rows = res[0].rows; cache.total = res[0].total;
     lastError = null;
     renderMetrics(res[1]);
@@ -1381,6 +1400,9 @@ function openDrawer(id, opener){
     $("#dMail").textContent = a.email;
     $("#dPill").innerHTML = pillHTML(a);
     $("#dRole").textContent = ROLE[a.role];
+    $("#dProv").textContent = a.provider === "google"
+      ? "بحساب Google — مفيش كلمة مرور"
+      : "بالبريد وكلمة المرور";
     $("#dPlan").textContent = PLAN[a.plan];
     $("#dCreated").textContent = fmtDate(a.createdAt);
     $("#dLogin").textContent = a.lastLoginAt ? (relTime(a.lastLoginAt) + " — " + fmtDate(a.lastLoginAt)) : "لم يدخل بعد";
