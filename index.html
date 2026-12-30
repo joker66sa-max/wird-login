@@ -167,6 +167,8 @@ input:-webkit-autofill:focus{
 }
 .eye:hover{color:var(--cream);background:rgba(239,232,216,.05)}
 .eye[aria-pressed="true"]{color:var(--sage)}
+.eye .eye-slash{opacity:0;transition:opacity .18s}
+.eye[aria-pressed="true"] .eye-slash{opacity:1}
 
 .err{
   margin:.45rem 0 0;min-height:1.35rem;
@@ -307,6 +309,7 @@ input:focus-visible{outline:none}
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M1.8 12S5.5 5.5 12 5.5 22.2 12 22.2 12 18.5 18.5 12 18.5 1.8 12 1.8 12Z"/>
             <circle cx="12" cy="12" r="3.2"/>
+            <line class="eye-slash" x1="3.4" y1="3.4" x2="20.6" y2="20.6"/>
           </svg>
         </button>
       </div>
@@ -514,11 +517,22 @@ input:focus-visible{outline:none}
   }
   function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
-  eye.addEventListener("click",function(){
-    var show = pass.type === "password";
-    pass.type = show ? "text" : "password";
-    eye.setAttribute("aria-pressed", show ? "true" : "false");
-    eye.setAttribute("aria-label", show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+  function showPass(on){
+    pass.type = on ? "text" : "password";
+    eye.setAttribute("aria-pressed", on ? "true" : "false");
+    eye.setAttribute("aria-label", on ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+  }
+  eye.addEventListener("click",function(ev){
+    ev.preventDefault();
+    if(!pass.value){
+      note.hidden = false;
+      note.dataset.eyeHint = "1";
+      note.textContent = "اكتب كلمة المرور الأول، وبعد كده اضغط العين عشان تشوفها.";
+      pass.focus();
+      return;
+    }
+    if(note.dataset.eyeHint){ note.hidden = true; delete note.dataset.eyeHint; }
+    showPass(pass.type === "password");
     pass.focus();
   });
 
@@ -555,7 +569,10 @@ input:focus-visible{outline:none}
   });
 
   email.addEventListener("input",function(){ if(emailErr.classList.contains("on")) setErr(email,emailErr,""); });
-  pass.addEventListener("input",function(){ if(passErr.classList.contains("on")) setErr(pass,passErr,""); });
+  pass.addEventListener("input",function(){
+    if(passErr.classList.contains("on")) setErr(pass,passErr,"");
+    if(note.dataset.eyeHint){ note.hidden = true; delete note.dataset.eyeHint; }
+  });
 
   /* Google: same redirect Supabase's signInWithOAuth({provider:"google"}) builds,
      without pulling the SDK into a page that makes no other requests. */
