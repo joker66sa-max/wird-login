@@ -77,9 +77,9 @@ body{
 /* the reel: what wird does, drifting past like a quiet reminder */
 .brand__mid{position:relative;z-index:1;display:flex;flex-direction:column;gap:calc(30 * var(--u))}
 .reel{
-  position:relative;z-index:1;overflow:hidden;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);
+  position:relative;z-index:1;overflow:hidden;padding-inline:calc(8 * var(--u));
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(22 * var(--u)),#000 calc(100% - 22 * var(--u)),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 calc(22 * var(--u)),#000 calc(100% - 22 * var(--u)),transparent 100%);
 }
 .reel__track{display:flex;gap:calc(12 * var(--u));width:max-content;animation:reel 52s linear infinite;will-change:transform}
 @keyframes reel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -131,10 +131,20 @@ h1 .line:nth-child(1) > span{animation-delay:.32s}
 h1 .line:nth-child(2) > span{animation-delay:.44s}
 h1 .line:nth-child(3) > span{animation-delay:.56s}
 .promise{
-  margin:calc(18 * var(--u)) 0 0;
-  font-size:calc(16 * var(--u));line-height:1.7;color:var(--warm-soft);
-  text-shadow:0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0,0,0,.6);
+  position:relative;
+  margin:calc(20 * var(--u)) 0 0;
+  padding-bottom:calc(15 * var(--u));
+  font-size:calc(17.5 * var(--u));line-height:1.65;font-weight:600;
+  color:#f8e7ce;letter-spacing:.005em;
+  text-shadow:0 0 calc(24 * var(--u)) rgba(240,176,114,.40), 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0,0,0,.55);
   animation:fadeUp 1s var(--expo) both .78s;
+}
+.promise::after{
+  content:"";position:absolute;inset-inline-start:0;bottom:0;
+  width:calc(128 * var(--u));height:1px;
+  background:linear-gradient(to left,rgba(240,176,114,.9),rgba(240,176,114,0));
+  transform:scaleX(0);transform-origin:right;
+  animation:draw 1.2s var(--expo) forwards 1.02s;
 }
 .brandfoot{
   position:relative;z-index:1;
@@ -291,7 +301,8 @@ input:focus-visible{outline:none}
   .tile{width:32px;height:32px;border-radius:9px}
   .brand b.word{font-size:20px}
   h1{font-size:28px;line-height:1.2}
-  .promise{font-size:13.5px;margin-top:12px}
+  .promise{font-size:14px;margin-top:14px;padding-bottom:12px}
+  .promise::after{width:96px}
   .brandfoot{font-size:11px;margin-top:16px}
   .signin{padding:18px 18px 20px;justify-content:flex-start}
   .form{max-width:none}
@@ -321,6 +332,7 @@ input:focus-visible{outline:none}
   *,*::before,*::after{animation:none!important;transition:none!important}
   h1 .line > span{transform:none}
   .or::before,.or::after{transform:scaleX(1)}
+  .promise::after{transform:scaleX(1)}
 }
 </style>
 </head>
@@ -338,7 +350,7 @@ input:focus-visible{outline:none}
 
     <div class="brand__mid">
     <div class="pitch">
-        <div class="kicker"><span class="kicker__rule" aria-hidden="true"></span>مواقيت الصلاة · الأذكار · الورد اليومي</div>
+        <div class="kicker"><span class="kicker__rule" aria-hidden="true"></span>تطبيق وِرد</div>
       <h1>
           <span class="line"><span>صلاتك في وقتها</span></span>
           <span class="line"><span>أذكارك معك</span></span>
