@@ -348,6 +348,18 @@ dialog .lede{margin:4px 0 16px;font-size:.78rem;color:var(--muted);line-height:1
 .field .ferr.on{display:block}
 .field .fhint{margin:6px 0 0;font-size:.7rem;line-height:1.65;color:var(--dim)}
 .field input[readonly]{color:var(--muted);background:rgba(239,232,216,.015)}
+.pwrow{display:flex;gap:8px;align-items:stretch}
+.pwrow input{flex:1 1 auto;min-width:0}
+.pwtoggle{
+  flex:0 0 auto;min-width:44px;min-height:44px;padding:0 12px;
+  border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+  color:var(--sage);font:inherit;font-size:.78rem;font-weight:500;line-height:1;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:background .18s,border-color .18s,color .18s;
+}
+.pwtoggle:hover{background:rgba(143,174,150,.1);color:#a8c4ad;border-color:rgba(143,174,150,.4)}
+.pwtoggle[aria-pressed="true"]{background:rgba(143,174,150,.14);border-color:rgba(143,174,150,.5);color:var(--cream)}
+.pwtoggle:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 dialog .actions{display:flex;gap:8px;justify-content:flex-start;margin-top:18px}
 dialog .actions .btn{min-width:104px}
@@ -478,7 +490,10 @@ body.locked .app{visibility:hidden}
       </div>
       <div class="field">
         <label for="gPass">كلمة المرور</label>
-        <input id="gPass" type="password" autocomplete="current-password" placeholder="••••••••">
+        <div class="pwrow">
+          <input id="gPass" type="password" autocomplete="current-password" placeholder="••••••••">
+          <button class="pwtoggle" id="gPassToggle" type="button" aria-controls="gPass" aria-pressed="false" aria-label="إظهار كلمة المرور">إظهار</button>
+        </div>
       </div>
       <p class="ferr" id="gErr" role="alert"></p>
       <button class="btn primary wide" id="gSubmit" type="submit">دخول</button>
@@ -616,7 +631,7 @@ body.locked .app{visibility:hidden}
 <dialog id="formDlg" aria-labelledby="fTitle">
   <form id="fForm" novalidate>
     <h2 id="fTitle">إضافة حساب</h2>
-    <p class="lede" id="fLede">الحساب بيتضاف محليًا في المتصفح ده. مفيش إيميل تأكيد بيتبعت.</p>
+    <p class="lede" id="fLede">الحساب بيتعمل فعلًا في Supabase بكلمة المرور دي — مفيش إيميل تأكيد بيتبعت.</p>
     <div class="field">
       <label for="fName">الاسم</label>
       <input id="fName" name="name" type="text" autocomplete="off" placeholder="مثال: أحمد سيد عبد الرحمن" aria-describedby="fNameErr">
@@ -627,6 +642,14 @@ body.locked .app{visibility:hidden}
       <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="name@example.com" dir="ltr" aria-describedby="fEmailErr fEmailHint">
       <p class="ferr" id="fEmailErr" role="alert"></p>
       <p class="fhint" id="fEmailHint" hidden>البريد مربوط بحساب الدخول — بيتغيّر من صفحة المستخدمين في Supabase.</p>
+    </div>
+    <div class="field" id="fPassWrap">
+      <label for="fPass">كلمة المرور</label>
+      <div class="pwrow">
+        <input id="fPass" name="password" type="password" autocomplete="new-password" spellcheck="false" dir="ltr" placeholder="8 حروف على الأقل" aria-describedby="fPassErr">
+        <button class="pwtoggle" id="fPassToggle" type="button" aria-controls="fPass" aria-pressed="false" aria-label="إظهار كلمة المرور">إظهار</button>
+      </div>
+      <p class="ferr" id="fPassErr" role="alert"></p>
     </div>
     <div class="two">
       <div class="field">
@@ -847,8 +870,9 @@ function startOfMonth(){ var d = new Date(); d.setDate(1); d.setHours(0,0,0,0); 
    renders until profiles.role = 'admin' for the signed-in user.
 
    The publishable key below is public by design and safe in the page.
-   The service_role / secret key is never in this file: creating a login
-   needs it, so create() explains that instead of faking it.
+   The service_role / secret key is never in this file. A new login is
+   created through /auth/v1/signup (signups are open on this project), and
+   the profile row is made by the on_auth_user_created trigger.
    ===================================================================== */
 var SB_URL = "https://qdvmhcsummauzzptsuxe.supabase.co";
 var SB_KEY = "sb_publishable_EYC-yyBdLkFbYbOKzYcK1Q_s1gv3-rs";
@@ -1022,8 +1046,41 @@ var Accounts = (function(){
     },
 
     /* ---- writes ---- */
-    create: async function(){
-      throw fail("إنشاء حساب دخول جديد بيتعمل من Supabase (Authentication → Users) أو من دالة على السيرفر — المتصفح معاه مفتاح عام بس ومينفعش يعمل مستخدم.", "not_supported");
+    create: async function(p){
+      var email = String((p && p.email) || "").trim().toLowerCase();
+      var pass  = String((p && p.password) || "");
+      if(!email || !pass) throw fail("محتاج بريد وكلمة مرور عشان الحساب يتعمل.", "missing_password");
+
+      /* 1) the auth user itself. Signups are open on this project, so the
+         publishable key can create one; the profile row is made by the
+         on_auth_user_created trigger. */
+      var r = await fetch(SB_URL + "/auth/v1/signup", {
+        method: "POST",
+        headers: baseHeaders(),
+        body: JSON.stringify({ email: email, password: pass })
+      });
+      var text = await r.text();
+      var data = null;
+      if(text){ try { data = JSON.parse(text); } catch(e){ data = text; } }
+      if(!r.ok){
+        var m = (data && (data.msg || data.message || data.error_description || data.error)) || ("فشل إنشاء الحساب (" + r.status + ").");
+        if(/already|exists|registered/i.test(m)) throw fail("البريد ده متسجل قبل كده — جرّب بريد تاني.", "email_taken");
+        if(/password/i.test(m)) throw fail("كلمة المرور ضعيفة — 8 حروف على الأقل.", "weak_password");
+        throw fail("مش قادر أعمل الحساب: " + m, "signup_failed");
+      }
+      var uid = data && data.user && data.user.id;
+      if(!uid) throw fail("اتعمل الحساب بس مش رجعت بياناته — حدّث الصفحة.", "no_uid");
+
+      /* 2) what the admin picked in the dialog */
+      var patch = { display_name: p.name, role: p.role, plan: p.plan, status: p.status || "active" };
+      for(var i = 0; i < 3; i++){
+        var res = await api("/rest/v1/profiles?id=eq." + encodeURIComponent(uid), {
+          method: "PATCH", body: patch, headers: {"Prefer":"return=representation"}
+        });
+        if(res.data && res.data.length) return mapRow(res.data[0]);
+        await new Promise(function(ok){ setTimeout(ok, 400); });
+      }
+      throw fail("اتعمل الحساب، بس صف البروفايل لسه مش جاهز — حدّث الصفحة.", "no_profile");
     },
     update: async function(id, patch){
       var body = {display_name: patch.name, role: patch.role, plan: patch.plan};
@@ -1382,6 +1439,8 @@ $("#dDel").addEventListener("click", function(){ if(currentAcc) openDelete(curre
 /* ---------- form dialog ---------- */
 var formDlg = $("#formDlg"), fForm = $("#fForm");
 var fName = $("#fName"), fEmail = $("#fEmail"), fRoleSel = $("#fRoleSel"), fPlanSel = $("#fPlanSel"), fStatusSel = $("#fStatusSel"), fStatusWrap = $("#fStatusWrap");
+var fPass = $("#fPass"), fPassWrap = $("#fPassWrap");
+var resetFormPass = passToggle($("#fPassToggle"), fPass);
 var editing = null;
 
 function fieldError(input, errEl, msg){
@@ -1394,10 +1453,13 @@ function openForm(acc){
   editing = acc || null;
   $("#fTitle").textContent = acc ? "تعديل حساب" : "إضافة حساب";
   $("#fLede").textContent = acc
-    ? "التعديل بيتحفظ محليًا في المتصفح ده — مفيش خادم بيتبلغ."
-    : "الحساب بيتضاف محليًا في المتصفح ده. مفيش إيميل تأكيد بيتبعت.";
+    ? "التعديل بيتحفظ على السيرفر على طول."
+    : "الحساب بيتعمل فعلًا في Supabase بكلمة المرور دي — مفيش إيميل تأكيد بيتبعت.";
   fName.value = acc ? acc.name : "";
   fEmail.value = acc ? acc.email : "";
+  fPass.value = "";
+  fPassWrap.hidden = !!acc;
+  resetFormPass();
   fEmail.readOnly = !!acc;
   $("#fEmailHint").hidden = !acc;
   fRoleSel.value = acc ? acc.role : "user";
@@ -1406,6 +1468,7 @@ function openForm(acc){
   fStatusWrap.hidden = !acc;
   fieldError(fName, $("#fNameErr"), "");
   fieldError(fEmail, $("#fEmailErr"), "");
+  fieldError(fPass, $("#fPassErr"), "");
   $("#fSave").disabled = false;
   $("#fSave").textContent = "حفظ";
   formDlg.showModal();
@@ -1422,9 +1485,14 @@ fForm.addEventListener("submit", function(ev){
   else fieldError(fName, $("#fNameErr"), "");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fieldError(fEmail, $("#fEmailErr"), "اكتب بريد صحيح، زي name@example.com"); ok = false; }
   else fieldError(fEmail, $("#fEmailErr"), "");
+  if(!editing){
+    if(fPass.value.length < 8){ fieldError(fPass, $("#fPassErr"), "كلمة المرور 8 حروف على الأقل."); ok = false; }
+    else fieldError(fPass, $("#fPassErr"), "");
+  }
   if(!ok){ (name.length < 3 ? fName : fEmail).focus(); return; }
 
   var payload = {name:name, email:email, role:fRoleSel.value, plan:fPlanSel.value};
+  if(!editing) payload.password = fPass.value;
   var btn = $("#fSave");
   btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
 
@@ -1450,6 +1518,7 @@ fForm.addEventListener("submit", function(ev){
     btn.disabled = false; btn.textContent = "حفظ";
     var msg = e.message || "مش قادر أحفظ.";
     if(msg.indexOf("البريد") === 0){ fieldError(fEmail, $("#fEmailErr"), msg); fEmail.focus(); }
+    else if(msg.indexOf("كلمة المرور") === 0){ fieldError(fPass, $("#fPassErr"), msg); fPass.focus(); }
     else toast(msg);
   });
 });
@@ -1493,9 +1562,35 @@ document.addEventListener("keydown", function(ev){
   }
 });
 
+/* ---------- password show/hide: text button, 44px, click + touchend ---------- */
+function passToggle(btn, input){
+  if(!btn || !input) return function(){};
+  var lastTouch = 0;
+  function setShown(on){
+    input.type = on ? "text" : "password";
+    btn.textContent = on ? "إخفاء" : "إظهار";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+  }
+  function flip(ev){
+    if(ev && ev.cancelable) ev.preventDefault();
+    setShown(input.type === "password");
+  }
+  btn.addEventListener("click", function(ev){
+    if(Date.now() - lastTouch < 700){ ev.preventDefault(); return; }
+    flip(ev);
+  });
+  btn.addEventListener("touchend", function(ev){
+    lastTouch = Date.now();
+    flip(ev);
+  }, {passive:false});
+  return function(){ setShown(false); };
+}
+
 /* ---------- gate ---------- */
 var gate = $("#gate"), gateForm = $("#gateForm"), gEmail = $("#gEmail"), gPass = $("#gPass");
 var gErr = $("#gErr"), gSubmit = $("#gSubmit"), gNote = $("#gNote"), gOut = $("#gOut");
+var resetGatePass = passToggle($("#gPassToggle"), gPass);
 
 function gateNote(html, showOut){
   gNote.innerHTML = html || "";
@@ -1536,6 +1631,7 @@ function signOutNow(){
     document.body.classList.remove("locked");
     gateForm.hidden = false;
     gPass.value = "";
+    resetGatePass();
     gSubmit.disabled = false; gSubmit.textContent = "دخول";
     showGate("signin");
     gateNote("اتسجلت خروج.", false);
@@ -1557,6 +1653,7 @@ gateForm.addEventListener("submit", function(ev){
     if(!profile) return showGate("noprofile");
     if(profile.role !== "admin") return showGate("notadmin", profile);
     gPass.value = "";
+    resetGatePass();
     unlock(profile);
   }).catch(function(e){
     gSubmit.disabled = false; gSubmit.textContent = "دخول";
