@@ -382,6 +382,7 @@ dialog .actions .spacer{flex:1}
 .toast i{width:7px;height:7px;border-radius:50%;background:var(--sage);flex:0 0 auto}
 
 /* ---------- footer ---------- */
+.foot-note{margin:10px 2px 0;font-size:.7rem;line-height:1.75;color:var(--dim);text-align:start}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 2px 8px;font-size:.7rem;color:var(--dim)}
 
 /* ---------- responsive ---------- */
@@ -591,6 +592,7 @@ body.locked .app{visibility:hidden}
     <span id="footcount">—</span>
     <span>ورد · لوحة الحسابات</span>
   </div>
+  <p class="foot-note">الحذف بيشيل الحساب من اللوحة بس مش من الدخول — تغيير الباسورد والحذف الكامل محتاجين Edge Function.</p>
 
 </div>
 </div>
@@ -1044,6 +1046,15 @@ var Accounts = (function(){
         suspended: m.suspended || 0
       };
     },
+    hasAdmin: async function(){
+      /* public yes/no only: whether any profile has role = admin. */
+      try{
+        var r = await fetch(SB_URL + "/rest/v1/rpc/has_admin", {method:"POST", headers: baseHeaders(), body:"{}"});
+        if(!r.ok) return null;
+        var v = await r.json();
+        return v === true;
+      }catch(e){ return null; }
+    },
     providers: async function(){
       /* which auth provider each account signs in with (google / email).
          There is no password anywhere: profiles has no such column. */
@@ -1130,6 +1141,7 @@ var resultline = $("#resultline"), resultcount = $("#resultcount"), footcount = 
 var state = {q:"", status:"all", role:"all", plan:"all", sort:"lastLoginAt", dir:"desc"};
 var cache = {rows:[], total:0};
 var provMap = {};   /* id -> "google" | "email" */
+var adminExists = null;   /* null = still unknown; hides the "no admin yet" hint until known */
 var lastError = null;
 
 var ROLE = {admin:"مدير", user:"مستخدم"};
@@ -1634,7 +1646,9 @@ function showGate(state, profile){
     gateNote('الدخول نجح، بس مفيش صف للحساب ده في جدول profiles، فمش قادر أتأكد إنه مدير.', true);
   } else {
     gateForm.hidden = false;
-    gateNote('لسه مفيش حساب مدير؟ اتعمل أول مستخدم من Supabase ← Authentication ← Users، وبعدها خلّي <code>role = admin</code> في جدول profiles.', false);
+    gateNote(adminExists === false
+      ? 'لسه مفيش حساب مدير؟ اتعمل أول مستخدم من Supabase ← Authentication ← Users، وبعدها خلّي <code>role = admin</code> في جدول profiles.'
+      : "", false);
   }
   if(state === "signin") setTimeout(function(){ if(!gateForm.hidden) gEmail.focus(); }, 60);
 }
@@ -1693,6 +1707,12 @@ gOut.addEventListener("click", signOutNow);
 /* ---------- boot ---------- */
 markSort();
 document.body.classList.add("locked");
+Accounts.hasAdmin().then(function(v){
+  if(v === true || v === false){
+    adminExists = v;
+    if(!gate.hidden && !gateForm.hidden) showGate("signin");
+  }
+}).catch(function(){});
 Accounts.restore().then(function(r){
   if(r && r.profile && r.profile.role === "admin"){ unlock(r.profile); return; }
   if(r && r.session && r.profile) return showGate("notadmin", r.profile);
