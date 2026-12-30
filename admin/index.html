@@ -1129,6 +1129,7 @@ var resultline = $("#resultline"), resultcount = $("#resultcount"), footcount = 
 
 var state = {q:"", status:"all", role:"all", plan:"all", sort:"lastLoginAt", dir:"desc"};
 var cache = {rows:[], total:0};
+var provMap = {};   /* id -> "google" | "email" */
 var lastError = null;
 
 var ROLE = {admin:"مدير", user:"مستخدم"};
@@ -1279,7 +1280,7 @@ function load(showSkeleton){
     Accounts.providers()
   ]).then(function(res){
     if(load.token !== token) return;
-    var provMap = res[2] || {};
+    provMap = res[2] || {};
     res[0].rows.forEach(function(r){ if(provMap[r.id]) r.provider = provMap[r.id]; });
     cache.rows = res[0].rows; cache.total = res[0].total;
     lastError = null;
@@ -1400,7 +1401,8 @@ function openDrawer(id, opener){
     $("#dMail").textContent = a.email;
     $("#dPill").innerHTML = pillHTML(a);
     $("#dRole").textContent = ROLE[a.role];
-    $("#dProv").textContent = a.provider === "google"
+    var prov = provMap[id] || a.provider || "email";
+    $("#dProv").textContent = prov === "google"
       ? "بحساب Google — مفيش كلمة مرور"
       : "بالبريد وكلمة المرور";
     $("#dPlan").textContent = PLAN[a.plan];
