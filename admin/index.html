@@ -592,7 +592,7 @@ body.locked .app{visibility:hidden}
     <span id="footcount">—</span>
     <span>ورد · لوحة الحسابات</span>
   </div>
-  <p class="foot-note">الحذف بيشيل الحساب من اللوحة بس مش من الدخول — تغيير الباسورد والحذف الكامل محتاجين Edge Function.</p>
+  <p class="foot-note">الحذف الكامل وتغيير كلمة المرور بيتمّوا في Edge Function على السيرفر — الحساب بيتشال من auth.users والبروفايل معاه، ومفيش أي مفتاح سري في الصفحة.</p>
 
 </div>
 </div>
@@ -650,7 +650,7 @@ body.locked .app{visibility:hidden}
       <p class="fhint" id="fEmailHint" hidden>البريد مربوط بحساب الدخول — بيتغيّر من صفحة المستخدمين في Supabase.</p>
     </div>
     <div class="field" id="fPassWrap">
-      <label for="fPass">كلمة المرور</label>
+      <label for="fPass" id="fPassLabel">كلمة المرور</label>
       <div class="pwrow">
         <input id="fPass" name="password" type="password" autocomplete="new-password" spellcheck="false" dir="ltr" placeholder="8 حروف على الأقل" aria-describedby="fPassErr">
         <button class="pwtoggle" id="fPassToggle" type="button" aria-controls="fPass" aria-pressed="false" aria-label="إظهار كلمة المرور">إظهار</button>
@@ -879,10 +879,17 @@ function startOfMonth(){ var d = new Date(); d.setDate(1); d.setHours(0,0,0,0); 
    The service_role / secret key is never in this file. A new login is
    created through /auth/v1/signup (signups are open on this project), and
    the profile row is made by the on_auth_user_created trigger.
+
+   Two operations need the service role key, so they run in the
+   "admin-accounts" Edge Function instead (SB_FN below): deleting an account
+   from auth.users (its profiles row goes with it) and setting a password.
+   The function checks the caller's JWT and profiles.role = 'admin' on every
+   call, so nothing here can be used by a non-admin.
    ===================================================================== */
 var SB_URL = "https://qdvmhcsummauzzptsuxe.supabase.co";
 var SB_KEY = "sb_publishable_EYC-yyBdLkFbYbOKzYcK1Q_s1gv3-rs";
 var SB_SESSION = "wird.admin.session.v1";
+var SB_FN = SB_URL + "/functions/v1/admin-accounts";   /* Edge Function: full delete + password change */
 
 var Accounts = (function(){
   var session = null;
@@ -964,6 +971,31 @@ var Accounts = (function(){
       throw fail((data && (data.message || data.hint)) || ("الطلب فشل (" + r.status + ")."), "http");
     }
     return {data: data, headers: r.headers, status: r.status};
+  }
+
+  /* Calls the admin-accounts Edge Function with the signed-in admin's JWT.
+     The function re-checks the role server-side; the key never leaves Supabase. */
+  async function callFn(action, payload){
+    var t = await token();
+    if(!t) throw fail("الجلسة انتهت. سجّل دخول تاني.", "no_session");
+    var r = await fetch(SB_FN, {
+      method: "POST",
+      headers: {"apikey": SB_KEY, "Authorization": "Bearer " + t, "Content-Type": "application/json"},
+      body: JSON.stringify(Object.assign({action: action}, payload || {}))
+    });
+    var text = await r.text();
+    var d = null;
+    if(text){ try { d = JSON.parse(text); } catch(e){ d = null; } }
+    if(!r.ok){
+      if(r.status === 401){ keep(null); throw fail("الجلسة انتهت. سجّل دخول تاني.", "no_session"); }
+      var code = d && d.error;
+      if(code === "not_admin") throw fail("الحساب ده مش مدير — العملية دي للمديرين بس.", "forbidden");
+      if(code === "weak_password") throw fail("كلمة المرور 8 حروف على الأقل.", "weak_password");
+      if(code === "self_delete") throw fail("مش هينفع تحذف حسابك وأنت داخل بيه.", "self_delete");
+      if(code === "server_misconfigured") throw fail("الدالة مش مضبوطة على السيرفر — مفتاح الخدمة ناقص في secrets.", "misconfigured");
+      throw fail((d && d.message) || ("العملية فشلت (" + r.status + ")."), "fn_failed");
+    }
+    return d || {};
   }
 
   function mapRow(p){
@@ -1122,7 +1154,13 @@ var Accounts = (function(){
       return await this.get(id);
     },
     remove: async function(id){
-      await api("/rest/v1/profiles?id=eq." + encodeURIComponent(id), {method: "DELETE"});
+      /* full delete: the Edge Function removes the auth user with the service
+         role key, and the profiles row goes with it. */
+      await callFn("delete", {user_id: id});
+      return true;
+    },
+    setPassword: async function(id, password){
+      await callFn("password", {user_id: id, password: password});
       return true;
     }
   };
@@ -1494,7 +1532,9 @@ function openForm(acc){
   fName.value = acc ? acc.name : "";
   fEmail.value = acc ? acc.email : "";
   fPass.value = "";
-  fPassWrap.hidden = !!acc;
+  fPassWrap.hidden = false;
+  $("#fPassLabel").textContent = acc ? "كلمة مرور جديدة (اختياري)" : "كلمة المرور";
+  fPass.placeholder = acc ? "سيبه فاضي لو مش عايز تغيّره" : "8 حروف على الأقل";
   resetFormPass();
   fEmail.readOnly = !!acc;
   $("#fEmailHint").hidden = !acc;
@@ -1521,26 +1561,30 @@ fForm.addEventListener("submit", function(ev){
   else fieldError(fName, $("#fNameErr"), "");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fieldError(fEmail, $("#fEmailErr"), "اكتب بريد صحيح، زي name@example.com"); ok = false; }
   else fieldError(fEmail, $("#fEmailErr"), "");
-  if(!editing){
+  if(!editing || fPass.value.length > 0){
     if(fPass.value.length < 8){ fieldError(fPass, $("#fPassErr"), "كلمة المرور 8 حروف على الأقل."); ok = false; }
     else fieldError(fPass, $("#fPassErr"), "");
   }
   if(!ok){ (name.length < 3 ? fName : fEmail).focus(); return; }
 
   var payload = {name:name, email:email, role:fRoleSel.value, plan:fPlanSel.value};
+  var newPass = editing ? fPass.value : "";
   if(!editing) payload.password = fPass.value;
   var btn = $("#fSave");
   btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
 
   var p = editing
-    ? Accounts.update(editing.id, payload)
+    ? Accounts.update(editing.id, payload).then(function(row){
+        if(!newPass) return row;
+        return Accounts.setPassword(editing.id, newPass).then(function(){ return row; });
+      })
     : Accounts.create(Object.assign({}, payload, {status:fStatusSel.value}));
 
   p.then(function(row){
     formDlg.close();
     btn.disabled = false; btn.textContent = "حفظ";
     if(editing){
-      toast("اتحفظت بيانات " + row.name + ".");
+      toast(newPass ? "اتحفظت بيانات " + row.name + " وكلمة المرور الجديدة." : "اتحفظت بيانات " + row.name + ".");
       load(false);
       if(drawerOpen && currentId === row.id) openDrawer(row.id, openerEl);
     } else {
