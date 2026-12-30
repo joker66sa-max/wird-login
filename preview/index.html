@@ -77,7 +77,7 @@ h1{
   max-width:18ch;
 }
 .statement{margin:24px 0 0}
-.promise{margin:16px 0 0;font-size:15px;line-height:1.8;color:var(--fg-2);text-wrap:pretty}
+.promise{margin:16px 0 0;font-size:15px;line-height:1.8;color:var(--fg-2);text-wrap:balance}
 .sub{margin:8px 0 0;font-size:14px;line-height:1.8;color:var(--fg-3);max-width:32ch}
 
 /* ---------- form pane ---------- */
@@ -200,7 +200,7 @@ input:focus-visible{outline:none}
   .sub{max-width:30ch}
 }
 @media (max-width:30rem){
-  .promise{font-size:14px}
+  .promise .beat{display:block}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -219,7 +219,7 @@ input:focus-visible{outline:none}
       </div>
       <div class="statement">
         <h1 data-anim style="--d:.05s">أهلًا برجوعك</h1>
-        <p class="promise" data-anim style="--d:.1s">بدون إعلانات، بدون اشتراك، بدون تسجيل دخول</p>
+        <p class="promise" data-anim style="--d:.1s">بدون إعلانات، بدون اشتراك، <span class="beat">بدون تسجيل دخول</span></p>
         <p class="sub" data-anim style="--d:.15s">سجّل الدخول لمتابعة وردك اليومي</p>
       </div>
     </section>
